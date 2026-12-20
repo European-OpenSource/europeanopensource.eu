@@ -1,10 +1,11 @@
+import { resolveInternalUrl } from "@walle/utils";
 import type { APIRoute } from "astro";
 import config from "@walle/config";
 import { getCollection } from "astro:content";
 
 // https://llmstxt.org. Admission criteria summarise the Terms & Conditions, section 10.
 export const GET: APIRoute = async ({ site }) => {
-  const url = (path: string) => new URL(path, site).href;
+  const url = (path: string) => new URL(resolveInternalUrl(path), site).href;
   const repo = "https://github.com/European-OpenSource/awesome-european-opensource";
 
   const projects = (await getCollection("project")).sort((a, b) =>

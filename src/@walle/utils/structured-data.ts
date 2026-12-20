@@ -1,9 +1,8 @@
-import type { ProductData } from "@walle/components/features/Card/ProductCard.astro";
+import type { ProductData } from "@walle/components/features/Card/product";
 
 /**
- * schema.org JSON-LD builders. Rendered via <StructuredData data={...} />.
- * One source of truth: the same objects that feed visible components
- * (e.g. ProductData) produce the structured data.
+ * schema.org JSON-LD builders. Rendered via <StructuredData data={...} />, from the same
+ * objects that feed visible components (e.g. ProductData).
  */
 
 export type JsonLd = Record<string, unknown>;
@@ -13,6 +12,19 @@ interface SiteInfo {
   description: string;
   url: string;
   image?: string;
+  /** Absolute URLs of the organization's other profiles (social networks...). */
+  sameAs?: string[];
+}
+
+/**
+ * Lays a site's own entries over a generated node: a key in `override` replaces the generated
+ * one, a new key is added, and `null` removes it. Shallow: to change one field of a nested
+ * object, give the whole object.
+ */
+export function mergeJsonLd(base: JsonLd, override?: Record<string, unknown>): JsonLd {
+  const merged: JsonLd = { ...base, ...override };
+  for (const key of Object.keys(merged)) if (merged[key] === null) delete merged[key];
+  return merged;
 }
 
 export function websiteJsonLd(site: SiteInfo): JsonLd {
@@ -30,6 +42,7 @@ export function organizationJsonLd(site: SiteInfo): JsonLd {
     name: site.title,
     url: site.url,
     ...(site.image ? { logo: site.image } : {}),
+    ...(site.sameAs?.length ? { sameAs: site.sameAs } : {}),
   };
 }
 
@@ -54,6 +67,30 @@ export function articleJsonLd(article: {
   };
 }
 
+/**
+ * BreadcrumbList from the same items the visible trail renders. `href`s resolve against `site`;
+ * the last item always points at `pageUrl`. A middle item without `href` gets no `item`.
+ */
+export function breadcrumbJsonLd(
+  items: { label: string; href?: string }[],
+  pageUrl: string | URL,
+  site: string | URL
+): JsonLd {
+  const last = items.length - 1;
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => {
+      const item = i === last ? String(pageUrl) : it.href ? new URL(it.href, site).href : undefined;
+      return {
+        "@type": "ListItem",
+        position: i + 1,
+        name: it.label.trim(),
+        ...(item ? { item } : {}),
+      };
+    }),
+  };
+}
+
 const SCHEMA_AVAILABILITY: Record<NonNullable<ProductData["availability"]>, string> = {
   in_stock: "https://schema.org/InStock",
   out_of_stock: "https://schema.org/OutOfStock",
@@ -61,8 +98,7 @@ const SCHEMA_AVAILABILITY: Record<NonNullable<ProductData["availability"]>, stri
 };
 
 export function productJsonLd(product: ProductData, url: string): JsonLd {
-  // Local ImageMetadata carries its built path on `.src`; remote sources are
-  // already a URL string. Either way the image belongs in the structured data.
+  // Local ImageMetadata carries its built path on `.src`; remote sources are a URL string.
   const image = typeof product.image.src === "string" ? product.image.src : product.image.src.src;
   return {
     "@type": "Product",

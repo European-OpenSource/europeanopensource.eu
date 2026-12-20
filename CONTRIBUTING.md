@@ -4,7 +4,7 @@
 
 ## How to Contribute
 
-- **🚀 I want to submit a project**: [Fill out the form](https://europeanopensource.eu/form)
+- **🚀 I want to submit a project**: [Fill out the form](https://european-opensource.github.io/europeanopensource.eu/form)
 - **❓ I have a question:** Ask in [Open an Issue](https://github.com/European-OpenSource/europeanopensource.eu/issues/new?template=QUESTION.yml)
 - **🐛 I found a bug:** [Open an Issue](https://github.com/European-OpenSource/europeanopensource.eu/issues/new?template=BUG_REPORT.yml)
 - **💡 I have an idea:** [Open an Issue](https://github.com/European-OpenSource/europeanopensource.eu/issues/new?template=FEATURE_REQUEST.yml)

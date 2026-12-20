@@ -1,8 +1,5 @@
-// The layout Props chain, as a plain TS module: each `.astro` layout re-exports its own type
-// from here (`export type { XProps as Props } from "./types"`), so the chain is checkable by
-// plain `tsc` (an `.astro` file's own frontmatter type is only resolvable through Astro's own
-// TypeScript language-service plugin, which bare `tsc` does not have).
-import type { CollectionEntry } from "astro:content";
+// Layout Props live in a plain .ts module so bare `tsc` can check them: `.astro` frontmatter
+// types resolve only through Astro's TypeScript plugin.
 
 export interface AbstractLayoutProps {
   /** Document `<title>`. @default "" */
@@ -13,20 +10,28 @@ export interface AbstractLayoutProps {
   headerImage?: string | null;
   /** Open Graph image, when different from `headerImage`. */
   headerOgImage?: string | null;
+  /** Pixel width of `headerOgImage`, for `og:image:width`. */
+  headerOgImageWidth?: number;
+  /** Pixel height of `headerOgImage`, for `og:image:height`. */
+  headerOgImageHeight?: number;
+  /** Alternative text of `headerOgImage`. In `BlogPostLayout` the three describe `image`. */
+  headerOgImageAlt?: string;
   /** A layout's own per-entry OG image, e.g. `ogImageUrl("posts", id)` from
    * BlogPostLayout. Lower priority than `headerOgImage`, higher than the site default. */
   headerEntryOgImage?: string | null;
   /** Meta robots directive. @default config.app.website.robots */
   headerRobots?: string;
-  /** Document `lang` attribute. @default config.app.website.language */
+  /** Document `lang` attribute. @default the page's `i18n` language, else config.app.website.language */
   headerLanguage?: string;
+  /** Language codes in which this page exists (itself included), for `<link rel="alternate" hreflang>`.
+   * Needs `i18n`; fewer than two emit nothing. */
+  headerTranslations?: string[];
   /** Article `published_time`, for pages with one (blog posts). */
   headerPublishedTime?: string | Date | null;
   /** Accessible label of the skip-to-content link. @default "Skip to content" */
   skipLinkLabel?: string;
 }
 
-// BaseLayout adds no props of its own; it forwards everything to AbstractLayout unchanged.
 export type BaseLayoutProps = AbstractLayoutProps;
 
 export interface BlogPostLayoutProps extends BaseLayoutProps {
@@ -42,9 +47,25 @@ export interface BlogPostLayoutProps extends BaseLayoutProps {
   id?: string;
 }
 
+/**
+ * What the post list reads from an entry. Structural, so a site without a `posts` collection still
+ * type-checks.
+ */
+export interface PostEntry {
+  id: string;
+  data: {
+    title: string;
+    description?: string;
+    publishDate?: Date;
+    image?: string;
+    tags?: string[];
+    draft?: boolean;
+  };
+}
+
 export interface BlogPostsLayoutProps extends BaseLayoutProps {
   /** Posts to list, bypassing the collection query below. */
-  posts?: CollectionEntry<"posts">[];
+  posts?: PostEntry[];
   /** Content collection to query when `posts` is not given. @default "posts" */
   postsCollection?: string;
   /** Only list posts carrying at least one of these tags. */
@@ -60,6 +81,12 @@ export interface DetailLayoutProps extends BaseLayoutProps {
   description?: string;
   /** Open Graph image URL */
   ogImage?: string;
+  /** Pixel width of `ogImage` */
+  ogImageWidth?: number;
+  /** Pixel height of `ogImage` */
+  ogImageHeight?: number;
+  /** Alternative text of `ogImage` */
+  ogImageAlt?: string;
   /** Breadcrumb trail (last item should be the current page) */
   breadcrumbs?: { label: string; href?: string; icon?: string }[];
   /** Optional back link above the breadcrumbs */
@@ -69,9 +96,8 @@ export interface DetailLayoutProps extends BaseLayoutProps {
     label?: string;
   };
   /**
-   * Product rendered by this page, for JSON-LD. Shaped like `ProductCard`'s `ProductData`, kept
-   * loose here rather than duplicated: that type is declared in ProductCard.astro's own
-   * frontmatter, unreachable from a plain `.ts` module the same way `.astro` types generally are.
+   * Product rendered by this page, for JSON-LD. Shaped like `ProductCard`'s `ProductData`,
+   * which lives in ProductCard.astro frontmatter and is unreachable from a `.ts` module.
    */
   product?: Record<string, unknown>;
   /**

@@ -1,34 +1,13 @@
 ---
 import Image from "@walle/components/elements/Image.astro";
 import Price from "@walle/components/elements/Price.astro";
-import type { PriceData } from "@walle/components/elements/Price.astro";
+import type { ProductData } from "./product";
 import type { Variant } from "../../shared/types";
 import { splitProps, variantAttrs } from "../../shared/attrs";
+import { labeler } from "@walle/utils";
 
-/**
- * Product shape rendered by ProductCard and reused for Product JSON-LD.
- * Mirrors schema.org Product/Offer so one object feeds both the visible
- * card and the structured data. Headless-commerce providers map their
- * payload onto this shape in the consumer site.
- */
-export interface ProductData {
-  name: string;
-  description?: string;
-  image: {
-    src: ImageMetadata | string;
-    alt: string;
-  };
-  price: PriceData;
-  availability?: "in_stock" | "out_of_stock" | "preorder";
-  badge?: {
-    text: string;
-    variant?: "primary" | "secondary";
-  };
-  /**
-   * Product detail page URL
-   */
-  href: string;
-}
+// Re-exported so `import type { ProductData } from ".../ProductCard.astro"` keeps working in consumers.
+export type { ProductData } from "./product";
 
 export interface Props {
   /**
@@ -37,7 +16,7 @@ export interface Props {
   product: ProductData;
 
   /**
-   * Availability labels (English defaults, override for localization)
+   * Availability labels @default labels.products.outOfStock / labels.products.preorder
    */
   availabilityLabels?: {
     out_of_stock?: string;
@@ -61,9 +40,10 @@ const OWN_KEYS = ["product", "availabilityLabels", "class", "variant"] as const;
 const { own, rest } = splitProps(Astro.props, OWN_KEYS);
 const { product, availabilityLabels = {}, class: className = "", variant = "primary" } = own;
 
+const t = labeler(Astro.currentLocale);
 const labels = {
-  out_of_stock: availabilityLabels.out_of_stock ?? "Out of stock",
-  preorder: availabilityLabels.preorder ?? "Preorder",
+  out_of_stock: t("products.outOfStock", availabilityLabels.out_of_stock),
+  preorder: t("products.preorder", availabilityLabels.preorder),
 };
 
 const availabilityText =
@@ -75,7 +55,6 @@ const classes = ["card", "product-card", className].filter(Boolean).join(" ");
 <a
   href={product.href}
   class={classes}
-  aria-label={product.name}
   {...variantAttrs({ variant })}
   data-component="ProductCard"
   {...rest}
@@ -87,15 +66,13 @@ const classes = ["card", "product-card", className].filter(Boolean).join(" ");
     </div>
 
     <div class="product-card__content">
-      {
-        product.badge && (
-          <span
-            class={`product-card__badge product-card__badge--${product.badge.variant || "primary"}`}
-          >
-            {product.badge.text}
-          </span>
-        )
-      }
+      {product.badge && (
+        <span
+          class={`product-card__badge product-card__badge--${product.badge.variant || "primary"}`}
+        >
+          {product.badge.text}
+        </span>
+      )}
       <h3 class="product-card__name">{product.name}</h3>
       {product.description && <p class="product-card__description">{product.description}</p>}
       <Price price={product.price} />

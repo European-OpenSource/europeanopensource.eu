@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 import ProjectCardV2 from "@components/Project/ProjectCardV2.astro";
 import type { ProjectEntry } from "@utils/interfaces";
 import { toSlug } from "@utils/index";
@@ -46,11 +47,12 @@ const { category, projects } = Astro.props;
   <section class="category-projects-section">
     <div class="container">
       <div class="projects-grid">
-        {
-          projects.map((project: ProjectEntry) => (
-            <ProjectCardV2 {...project.data} projectDetailUrl={`/projects/${project.id}`} />
-          ))
-        }
+        {projects.map((project: ProjectEntry) => (
+          <ProjectCardV2
+            {...project.data}
+            projectDetailUrl={resolveInternalUrl(`/projects/${project.id}`)}
+          />
+        ))}
       </div>
     </div>
   </section>

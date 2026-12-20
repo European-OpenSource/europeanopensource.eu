@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 import ProjectCardV2 from "@components/Project/ProjectCardV2.astro";
 import ProjectFilters from "@components/Project/ProjectFilters.astro";
 import "@styles/projects.css";
@@ -31,35 +32,34 @@ const projectCount = allProjects.length;
     <div class="container">
       <!-- Project Count -->
       <p class="project-count">
-        {
-          projectCount > 0
-            ? `${projectCount} European open source projects`
-            : "No projects in the catalog yet"
-        }
+        {projectCount > 0
+          ? `${projectCount} European open source projects`
+          : "No projects in the catalog yet"}
       </p>
 
       <!-- Projects Grid -->
       <div class="projects-grid" id="projects-grid">
-        {
-          allProjects.map((project: ProjectEntry, idx) => (
-            <div
-              class="project-card-wrapper"
-              data-name={project.data.name.toLowerCase()}
-              data-description={project.data.description?.toLowerCase() || ""}
-              data-category={project.data.category}
-              data-language={project.data.source.language}
-              data-license={project.data.source.license}
-              data-country={project.data.country
-                .map((c) => c.toLowerCase().replace(/\s+/g, "-"))
-                .join(",")}
-              data-created={project.data.metadata?.created_at || ""}
-              data-index={idx}
-              style="display:none"
-            >
-              <ProjectCardV2 {...project.data} projectDetailUrl={`/projects/${project.id}`} />
-            </div>
-          ))
-        }
+        {allProjects.map((project: ProjectEntry, idx) => (
+          <div
+            class="project-card-wrapper"
+            data-name={project.data.name.toLowerCase()}
+            data-description={project.data.description?.toLowerCase() || ""}
+            data-category={project.data.category}
+            data-language={project.data.source.language}
+            data-license={project.data.source.license}
+            data-country={project.data.country
+              .map((c) => c.toLowerCase().replace(/\s+/g, "-"))
+              .join(",")}
+            data-created={project.data.metadata?.created_at || ""}
+            data-index={idx}
+            style="display:none"
+          >
+            <ProjectCardV2
+              {...project.data}
+              projectDetailUrl={resolveInternalUrl(`/projects/${project.id}`)}
+            />
+          </div>
+        ))}
       </div>
 
       <!-- Empty State (hidden by default) -->

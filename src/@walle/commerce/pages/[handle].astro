@@ -3,15 +3,16 @@ import { Carousel } from "@walle/components";
 import { DetailLayout } from "@walle/layouts";
 import VariantPicker from "@walle/commerce/VariantPicker.astro";
 import { defaultVariant, formatMoney, type ShopifyProduct } from "@walle/commerce/shopify";
-import type { ProductData } from "@walle/components/features/Card/ProductCard.astro";
+import type { ProductData } from "@walle/components/features/Card/product";
 import { resolveInternalUrl } from "@walle/utils";
 import config from "@walle/config";
-import { label } from "@walle/utils/i18n";
-import { getCollection, getEntry } from "astro:content";
+import { labeler, locale as siteLocale } from "@walle/utils/i18n";
+import { getProducts } from "@walle/commerce/products";
+const label = labeler(Astro.currentLocale);
 
 export async function getStaticPaths() {
-  const products = await getCollection("products");
-  return products.map((p) => ({ params: { handle: p.data.handle }, props: { product: p.data } }));
+  const products = await getProducts();
+  return products.map((p) => ({ params: { handle: p.handle }, props: { product: p } }));
 }
 
 const { product } = Astro.props as { product: ShopifyProduct };
@@ -19,7 +20,7 @@ const { product } = Astro.props as { product: ShopifyProduct };
 // Reads `commerce.mode` directly rather than through feature-gating at the module graph level.
 const commerce = config.app.commerce;
 const showBuyButton = commerce?.mode === "shop";
-const locale = config.app.website.language ?? "en-US";
+const locale = siteLocale(Astro.currentLocale);
 const addToCartLabel = label("cart.add");
 
 const productImage = (url: string) => (url.startsWith("http") ? url : resolveInternalUrl(url));
@@ -52,9 +53,10 @@ const productData: ProductData = {
 };
 
 // Upselling: resolve recommended handles against the collection (drop the missing).
-const recommended = (await Promise.all(product.recommended.map((h) => getEntry("products", h))))
-  .filter(Boolean)
-  .map((e) => e!.data as ShopifyProduct);
+const catalog = await getProducts();
+const recommended = product.recommended
+  .map((h) => catalog.find((p) => p.handle === h))
+  .filter((p) => p !== undefined);
 ---
 
 <DetailLayout
@@ -76,53 +78,49 @@ const recommended = (await Promise.all(product.recommended.map((h) => getEntry("
     zoom={true}
     class="product-gallery"
   >
-    {
-      images.map((im, i) => (
-        <div class="pg-slide">
-          <img
-            src={productImage(im.url)}
-            alt={im.altText ?? product.title}
-            width={im.width ?? 1200}
-            height={im.height ?? 800}
-            loading={i === 0 ? "eager" : "lazy"}
-          />
-        </div>
-      ))
-    }
+    {images.map((im, i) => (
+      <div class="pg-slide">
+        <img
+          src={productImage(im.url)}
+          alt={im.altText ?? product.title}
+          width={im.width ?? 1200}
+          height={im.height ?? 800}
+          loading={i === 0 ? "eager" : "lazy"}
+        />
+      </div>
+    ))}
   </Carousel>
 
   <div slot="below" class="product-below">
     <div class="product-body" set:html={product.descriptionHtml} />
 
-    {
-      recommended.length > 0 && (
-        <section class="upsell" aria-labelledby="upsell-heading">
-          <h2 id="upsell-heading">{label("products.related")}</h2>
-          <ul class="upsell__grid">
-            {recommended.map((r) => {
-              const rv = defaultVariant(r);
-              return (
-                <li>
-                  <a class="upsell__card" href={resolveInternalUrl(`/products/${r.handle}`)}>
-                    {r.featuredImage && (
-                      <img
-                        src={productImage(r.featuredImage.url)}
-                        alt={r.featuredImage.altText ?? r.title}
-                        width={r.featuredImage.width ?? 1200}
-                        height={r.featuredImage.height ?? 800}
-                        loading="lazy"
-                      />
-                    )}
-                    <span class="upsell__title">{r.title}</span>
-                    {rv && <span class="upsell__price">{formatMoney(rv.price, locale)}</span>}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )
-    }
+    {recommended.length > 0 && (
+      <section class="upsell" aria-labelledby="upsell-heading">
+        <h2 id="upsell-heading">{label("products.related")}</h2>
+        <ul class="upsell__grid">
+          {recommended.map((r) => {
+            const rv = defaultVariant(r);
+            return (
+              <li>
+                <a class="upsell__card" href={resolveInternalUrl(`/products/${r.handle}`)}>
+                  {r.featuredImage && (
+                    <img
+                      src={productImage(r.featuredImage.url)}
+                      alt={r.featuredImage.altText ?? r.title}
+                      width={r.featuredImage.width ?? 1200}
+                      height={r.featuredImage.height ?? 800}
+                      loading="lazy"
+                    />
+                  )}
+                  <span class="upsell__title">{r.title}</span>
+                  {rv && <span class="upsell__price">{formatMoney(rv.price, locale)}</span>}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
   </div>
 
   <div slot="aside" id="buy-box" class="purchase-card" tabindex="-1">
@@ -135,15 +133,13 @@ const recommended = (await Promise.all(product.recommended.map((h) => getEntry("
     />
   </div>
 
-  {
-    showBuyButton && (
-      <div slot="below" class="pdp-sticky" data-pdp-sticky hidden>
-        <a href="#buy-box" class="pdp-sticky__cta" data-pdp-sticky-cta>
-          {addToCartLabel}
-        </a>
-      </div>
-    )
-  }
+  {showBuyButton && (
+    <div slot="below" class="pdp-sticky" data-pdp-sticky hidden>
+      <a href="#buy-box" class="pdp-sticky__cta" data-pdp-sticky-cta>
+        {addToCartLabel}
+      </a>
+    </div>
+  )}
 </DetailLayout>
 
 <style>

@@ -25,4 +25,3 @@ jobs:
         timeout-minutes: 5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          cname: "europeanopensource.eu"

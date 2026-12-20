@@ -8,8 +8,9 @@ import StructuredData from "@walle/components/features/StructuredData.astro";
 import BaseLayout from "./BaseLayout.astro";
 import config from "@walle/config";
 import { ogImageUrl } from "@walle/og";
-import { formatDate, label } from "@walle/utils";
+import { formatDate, labeler, locale as siteLocale } from "@walle/utils";
 import { articleJsonLd } from "@walle/utils/structured-data";
+const label = labeler(Astro.currentLocale);
 
 export type { BlogPostLayoutProps as Props } from "./types";
 
@@ -23,11 +24,15 @@ const {
   image = null,
   draft = false,
   id,
+  headerOgImageWidth,
+  headerOgImageHeight,
+  headerOgImageAlt,
+  headerLanguage,
+  headerTranslations,
 } = Astro.props;
 
-// This post's generated OG image exists only when the feature is on and `posts` is one of its
-// collections; otherwise `ogImageUrl` would point at a route that doesn't exist. A post's own
-// `image` is passed as the explicit OG image below, so it always wins over the generated one.
+// The generated OG route exists only when the feature is on and `posts` is one of its
+// collections.
 const ogImage = config.app.seo?.ogImage;
 const entryOgImage =
   id && ogImage?.enabled && ogImage.collections?.includes("posts")
@@ -40,92 +45,92 @@ const entryOgImage =
   headerDescription={description}
   headerImage={image}
   headerOgImage={image}
+  headerOgImageWidth={headerOgImageWidth}
+  headerOgImageHeight={headerOgImageHeight}
+  headerOgImageAlt={headerOgImageAlt}
   headerEntryOgImage={entryOgImage}
   headerPublishedTime={publishDate}
+  headerLanguage={headerLanguage}
+  headerTranslations={headerTranslations}
 >
   <slot name="head" slot="head" />
-  {
-    !draft && (
-      <StructuredData
-        data={articleJsonLd({
-          title,
-          description,
-          url: Astro.url.href,
-          publishDate,
-          author,
-          image: image ? new URL(image, Astro.site).href : undefined,
-          tags,
-        })}
-      />
-    )
-  }
+  {!draft && (
+    <StructuredData
+      data={articleJsonLd({
+        title,
+        description,
+        url: Astro.url.href,
+        publishDate,
+        author,
+        image: image ? new URL(image, Astro.site).href : undefined,
+        tags,
+      })}
+    />
+  )}
   <slot name="before" />
-  {
-    draft ? (
-      <div class="draft-message" role="status" aria-live="polite">
-        <h1>{label("notFound.title")}</h1>
-        <p>{label("notFound.message")}</p>
-      </div>
-    ) : (
-      <>
-        <SectionHeaderStandard title={title} subtitle={description} muted>
-          <div class="meta-wrapper">
-            {(author || publishDate || readingTime) && (
-              <ul class="meta-info no-markers" aria-label={label("blog.info")}>
-                {author && (
-                  <li class="meta-author">
-                    <span class="sr-only">Author: </span>
-                    {author}
-                  </li>
-                )}
-                {publishDate && (
-                  <li>
-                    <time
-                      class="meta-date"
-                      datetime={publishDate.toISOString()}
-                      aria-label={label("blog.publishedOn").replace(
-                        "{date}",
-                        formatDate(publishDate.toString()) ?? ""
-                      )}
-                    >
-                      {formatDate(publishDate.toString())}
-                    </time>
-                  </li>
-                )}
-                {readingTime && <li class="meta-reading">{readingTime}</li>}
-              </ul>
-            )}
-            {tags && tags.length > 0 && (
-              <ul class="tags no-markers" aria-label={label("blog.tags")}>
-                {tags.map((tag: string) => (
-                  <li>
-                    <span class="tag">{tag}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </SectionHeaderStandard>
-
-        <BlogReadingProgress />
-        <div class="article-container">
-          <BlogTableOfContents />
-
-          <article class="article" aria-label={title}>
-            <div class="prose" id="article-content">
-              <slot />
-            </div>
-          </article>
+  {draft ? (
+    <div class="draft-message" role="status" aria-live="polite">
+      <h1>{label("notFound.title")}</h1>
+      <p>{label("notFound.message")}</p>
+    </div>
+  ) : (
+    <>
+      <SectionHeaderStandard title={title} subtitle={description} muted>
+        <div class="meta-wrapper">
+          {(author || publishDate || readingTime) && (
+            <ul class="meta-info no-markers" aria-label={label("blog.info")}>
+              {author && (
+                <li class="meta-author">
+                  <span class="sr-only">Author: </span>
+                  {author}
+                </li>
+              )}
+              {publishDate && (
+                <li>
+                  <time
+                    class="meta-date"
+                    datetime={publishDate.toISOString()}
+                    aria-label={label("blog.publishedOn").replace(
+                      "{date}",
+                      formatDate(publishDate.toString(), siteLocale(Astro.currentLocale)) ?? ""
+                    )}
+                  >
+                    {formatDate(publishDate.toString(), siteLocale(Astro.currentLocale))}
+                  </time>
+                </li>
+              )}
+              {readingTime && <li class="meta-reading">{readingTime}</li>}
+            </ul>
+          )}
+          {tags && tags.length > 0 && (
+            <ul class="tags no-markers" aria-label={label("blog.tags")}>
+              {tags.map((tag: string) => (
+                <li>
+                  <span class="tag">{tag}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      </>
-    )
-  }
+      </SectionHeaderStandard>
+
+      <BlogReadingProgress />
+      <div class="article-container">
+        <BlogTableOfContents />
+
+        <article class="article" aria-label={title}>
+          <div class="prose" id="article-content">
+            <slot />
+          </div>
+        </article>
+      </div>
+    </>
+  )}
   <slot name="after" />
 </BaseLayout>
 
 <style>
   @layer walle.components {
-    /* Draft Message */
     .draft-message {
       text-align: center;
       padding: 64px 0;
@@ -133,7 +138,6 @@ const entryOgImage =
       font-size: var(--font-size-body);
     }
 
-    /* Article Container Layout */
     .article-container {
       max-width: 1200px;
       margin: 0 auto;
@@ -146,14 +150,12 @@ const entryOgImage =
       width: 100%;
     }
 
-    /* Article Styles */
     .article {
       background: var(--surface);
       position: relative;
       min-height: 100vh;
     }
 
-    /* Meta Information */
     .meta-wrapper {
       display: flex;
       flex-direction: column;
@@ -166,8 +168,7 @@ const entryOgImage =
       justify-content: center;
       gap: 1rem;
       font-size: 0.875rem;
-      /* Inherits the header's own foreground (SectionWrapper's --wrapper-fg): a fixed
-                     muted-gray here loses contrast once the header is filled with a variant color. */
+      /* Inherits SectionWrapper's --wrapper-fg: a fixed gray loses contrast on a filled header. */
       color: inherit;
       flex-wrap: wrap;
       list-style: none;
@@ -190,7 +191,6 @@ const entryOgImage =
       opacity: 0.5;
     }
 
-    /* Tags */
     .tags {
       display: flex;
       justify-content: center;
@@ -223,7 +223,6 @@ const entryOgImage =
       transform: translateY(-1px);
     }
 
-    /* Responsive - Tablet */
     @media (max-width: 1024px) {
       .article-container {
         grid-template-columns: 1fr;
@@ -232,7 +231,6 @@ const entryOgImage =
       }
     }
 
-    /* Responsive - Mobile */
     @media (max-width: 768px) {
       .draft-message {
         padding: 2rem 1.5rem;
@@ -264,7 +262,6 @@ const entryOgImage =
       }
     }
 
-    /* Responsive - Small Mobile */
     @media (max-width: 480px) {
       .draft-container {
         padding: 1.5rem 0.75rem;
@@ -301,7 +298,6 @@ const entryOgImage =
       }
     }
 
-    /* Responsive - Extra Small Mobile */
     @media (max-width: 375px) {
       .article-container {
         padding: 0 0.5rem;
@@ -310,7 +306,6 @@ const entryOgImage =
       }
     }
 
-    /* Print Styles */
     @media print {
       .article-container {
         grid-template-columns: 1fr;

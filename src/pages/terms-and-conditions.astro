@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 import { BaseLayout } from "@walle/layouts";
 ---
 
@@ -14,34 +15,35 @@ import { BaseLayout } from "@walle/layouts";
       </div>
     </section>
     <p>
-      These Terms & Conditions ("Terms") govern access to and use of the europeanopensource.eu
-      website (the "Platform"). The Platform is operated by the European OpenSource collective
-      ("European OpenSource", "we", "our", "us"), a not‑for‑profit, community‑driven initiative.
-      Contact: <code>support</code> [@] <code>europeanopensource</code> [.] <code>eu</code>.
+      These Terms & Conditions ("Terms") govern access to and use of the European OpenSource website
+      (the "Platform"). The Platform is operated by the European OpenSource collective ("European
+      OpenSource", "we", "our", "us"), a not‑for‑profit, community‑driven initiative.
     </p>
 
     <h4>1. Definitions</h4>
     <ul>
       <li>
-        <strong>Platform:</strong> The website, its subpages, underlying code, APIs (if any) and services
-        made available at europeanopensource.eu.
+        <strong>Platform:</strong> The website, its subpages, underlying code, APIs (if any) and
+        services made available at european-opensource.github.io/europeanopensource.eu.
       </li>
       <li>
-        <strong>Project:</strong> An open-source software project submitted for listing or showcased on
-        the Platform.
+        <strong>Project:</strong> An open-source software project submitted for listing or showcased
+        on the Platform.
       </li>
       <li>
-        <strong>Submitter:</strong> Any natural person or legal entity submitting or requesting listing
-        of a Project.
-      </li>
-      <li><strong>User:</strong> Any visitor or person accessing or browsing the Platform.</li>
-      <li>
-        <strong>Content:</strong> Texts, data, metadata, images, logos, marks, documentation, submissions
-        and any material displayed on or transmitted through the Platform.
+        <strong>Submitter:</strong> Any natural person or legal entity submitting or requesting
+        listing of a Project.
       </li>
       <li>
-        <strong>Open Source License:</strong> The license(s) declared by a Project's repository maintainers
-        governing its source code.
+        <strong>User:</strong> Any visitor or person accessing or browsing the Platform.
+      </li>
+      <li>
+        <strong>Content:</strong> Texts, data, metadata, images, logos, marks, documentation,
+        submissions and any material displayed on or transmitted through the Platform.
+      </li>
+      <li>
+        <strong>Open Source License:</strong> The license(s) declared by a Project's repository
+        maintainers governing its source code.
       </li>
     </ul>
 
@@ -50,8 +52,8 @@ import { BaseLayout } from "@walle/layouts";
       The Platform promotes, maps and amplifies European open-source projects and digital
       sovereignty initiatives. We do not provide consumer‑facing paid services, do not operate an
       app store, and do not sell products. The Platform is informational and curatorial; listings
-      are <em>not</em> endorsements, certifications, due‑diligence outcomes or guarantees of quality,
-      security or compliance.
+      are <em>not</em> endorsements, certifications, due‑diligence outcomes or guarantees of
+      quality, security or compliance.
     </p>
 
     <h4>3. Acceptance of Terms</h4>
@@ -97,15 +99,23 @@ import { BaseLayout } from "@walle/layouts";
     <ul>
       <li>
         Platform source code and site‑authored Content (unless specifically stated otherwise) are
-        released under the license published in our public repository: <a
+        released under the license published in our public repository:{" "}
+        <a
           href="https://github.com/European-OpenSource/europeanopensource.eu"
           target="_blank"
-          rel="noopener">Project Repository</a
-        > (<a
+          rel="noopener"
+        >
+          Project Repository
+        </a>{" "}
+        (
+        <a
           href="https://github.com/European-OpenSource/europeanopensource.eu/blob/main/LICENSE"
           target="_blank"
-          rel="noopener">LICENSE</a
-        >).
+          rel="noopener"
+        >
+          LICENSE
+        </a>
+        ).
       </li>
       <li>
         Third‑party trademarks, service marks, names and logos referenced remain the property of
@@ -141,11 +151,7 @@ import { BaseLayout } from "@walle/layouts";
 
     <h4>8. Security & Responsible Disclosure</h4>
     <ul>
-      <li>
-        Do not exploit discovered vulnerabilities. Report suspected security issues to <code
-          >support</code
-        > [@] <code>europeanopensource</code> [.] <code>eu</code> with enough detail to reproduce.
-      </li>
+      <li>Do not exploit discovered vulnerabilities.</li>
       <li>
         We operate on a best‑effort basis; no bug bounty or compensation is offered unless
         explicitly announced.
@@ -155,10 +161,10 @@ import { BaseLayout } from "@walle/layouts";
     <h4>9. Data Protection & Privacy</h4>
     <p>
       We strive to minimize collection of personal data and process any data in accordance with
-      Regulation (EU) 2016/679 (GDPR) and applicable EU & Member State laws. See our <a
-        href="/privacy-policy">Privacy Policy</a
-      > for details. Reference: legitimate interests in operating an informational platform, responding
-      to notices, ensuring security and moderation.
+      Regulation (EU) 2016/679 (GDPR) and applicable EU & Member State laws. See our{" "}
+      <a href={resolveInternalUrl("/privacy-policy")}>Privacy Policy</a> for details. Reference:
+      legitimate interests in operating an informational platform, responding to notices, ensuring
+      security and moderation.
     </p>
 
     <h4>10. Project Submission & Admission Criteria</h4>
@@ -171,22 +177,22 @@ import { BaseLayout } from "@walle/layouts";
       public materials (repositories, registries, official project pages) and is presented without
       alteration by European OpenSource. We are not responsible for project code or security; we
       perform basic checks only to confirm our criteria and eligibility for open-source listing.
-      Project data may change over time and is not guaranteed to be up-to-date in real time. Please
-      report errors, abuses or non-compliance to
-      <code>support</code> [@] <code>europeanopensource</code> [.] <code>eu</code>
+      Project data may change over time and is not guaranteed to be up-to-date in real time.
     </p>
     <h5>10.1 Mandatory Eligibility</h5>
     <p>Projects must satisfy ALL mandatory criteria:</p>
     <ul>
       <li>
-        <strong>Geographic eligibility:</strong> At least one of: (i) legal entity incorporated in a country
-        within the European Union (EU), the European Economic Area (EEA), the United Kingdom (UK) or Switzerland
-        (CH); (ii) majority of founders or beneficial maintainers hold citizenship in the EU/EEA/UK/CH;
-        (iii) primary maintainer holds citizenship or residency in the EU/EEA/UK/CH.
+        <strong>Geographic eligibility:</strong> At least one of: (i) legal entity incorporated in a
+        country within the European Union (EU), the European Economic Area (EEA), the United Kingdom
+        (UK) or Switzerland (CH); (ii) majority of founders or beneficial maintainers hold
+        citizenship in the EU/EEA/UK/CH; (iii) primary maintainer holds citizenship or residency in
+        the EU/EEA/UK/CH.
       </li>
       <li>
-        <strong>Values alignment:</strong> Tangible commitment to privacy, accessibility & inclusivity,
-        sustainability / responsible digital practices, and contribution to public good.
+        <strong>Values alignment:</strong> Tangible commitment to privacy, accessibility &
+        inclusivity, sustainability / responsible digital practices, and contribution to public
+        good.
       </li>
     </ul>
     <h5>10.2 Quality (Accelerated Review)</h5>
@@ -200,79 +206,84 @@ import { BaseLayout } from "@walle/layouts";
     <h5>10.3 Submission Process</h5>
     <ol>
       <li>
-        <strong>Submission via GitHub Issue:</strong> Open a GitHub Issue on our public repository using
-        the project submission template, or use the submission form on this website which creates the
-        issue asynchronously (note: form submissions may take some time to appear as a GitHub Issue).
+        <strong>Submission via GitHub Issue:</strong> Open a GitHub Issue on our public repository
+        using the project submission template, or use the submission form on this website which
+        creates the issue asynchronously (note: form submissions may take some time to appear as a
+        GitHub Issue).
       </li>
       <li>
-        <strong>Public Review:</strong> Maintainers evaluate the submission publicly on GitHub. Once the
-        project meets the eligibility and quality criteria, a maintainer applies the
+        <strong>Public Review:</strong> Maintainers evaluate the submission publicly on GitHub. Once
+        the project meets the eligibility and quality criteria, a maintainer applies the
         <code>approved-submission</code> label to the issue.
       </li>
       <li>
-        <strong>Automated Validation:</strong> Applying the label triggers an automated workflow that
-        validates the submitted project data against the catalog schema. If validation fails, a comment
-        is posted on the issue detailing the errors no pull request is created until the issues are resolved
-        and the label is re-applied. If validation passes, a pull request is opened automatically.
+        <strong>Automated Validation:</strong> Applying the label triggers an automated workflow
+        that validates the submitted project data against the catalog schema. If validation fails, a
+        comment is posted on the issue detailing the errors no pull request is created until the
+        issues are resolved and the label is re-applied. If validation passes, a pull request is
+        opened automatically.
       </li>
       <li>
-        <strong>Publication:</strong> Once the pull request is reviewed and merged by a maintainer, the
-        project is added to the catalog and published on the platform. Visibility may include feeds, newsletters
-        or social dissemination.
+        <strong>Publication:</strong> Once the pull request is reviewed and merged by a maintainer,
+        the project is added to the catalog and published on the platform. Visibility may include
+        feeds, newsletters or social dissemination.
       </li>
     </ol>
     <h5>10.4 Removal & Discretion</h5>
     <ul>
       <li>
-        <strong>Ongoing compliance:</strong> Projects may be de‑listed if criteria cease to be met or
-        if new criteria apply retroactively.
+        <strong>Ongoing compliance:</strong> Projects may be de‑listed if criteria cease to be met
+        or if new criteria apply retroactively.
       </li>
       <li>
-        <strong>Editorial discretion:</strong> We may reject or remove Projects for broader reasons (e.g.
-        legal risk, ethical concerns, quality assurance, brand/reputation protection).
+        <strong>Editorial discretion:</strong> We may reject or remove Projects for broader reasons
+        (e.g. legal risk, ethical concerns, quality assurance, brand/reputation protection).
       </li>
       <li>
-        <strong>No guarantee:</strong> Compliance does not ensure publication; decisions are at our sole
-        discretion.
+        <strong>No guarantee:</strong> Compliance does not ensure publication; decisions are at our
+        sole discretion.
       </li>
       <li>
-        <strong>Communication:</strong> All communication regarding the submission status takes place
-        publicly on the GitHub Issue. Submitters should follow the issue for updates.
+        <strong>Communication:</strong> All communication regarding the submission status takes
+        place publicly on the GitHub Issue. Submitters should follow the issue for updates.
       </li>
     </ul>
     <h5>10.5 Criteria Evolution</h5>
     <ul>
       <li>
-        <strong>Adaptive:</strong> Criteria evolve with European digital sovereignty priorities & best
-        practices.
+        <strong>Adaptive:</strong> Criteria evolve with European digital sovereignty priorities &
+        best practices.
       </li>
       <li>
-        <strong>Retroactivity:</strong> New criteria may apply to existing listings; affected Projects
-        will be given a reasonable adaptation period before removal.
+        <strong>Retroactivity:</strong> New criteria may apply to existing listings; affected
+        Projects will be given a reasonable adaptation period before removal.
       </li>
-      <li><strong>Notice:</strong> Material changes communicated where reasonably feasible.</li>
+      <li>
+        <strong>Notice:</strong> Material changes communicated where reasonably feasible.
+      </li>
     </ul>
     <h5>10.6 Responsibility & Indemnity</h5>
     <ul>
       <li>
-        <strong>Third‑party origin:</strong> Project materials originate from third parties. We do not
-        independently verify technical accuracy, security posture, IP cleanliness, legal compliance or
-        sustainability claims.
+        <strong>Third‑party origin:</strong> Project materials originate from third parties. We do
+        not independently verify technical accuracy, security posture, IP cleanliness, legal
+        compliance or sustainability claims.
       </li>
       <li>
-        <strong>No recourse:</strong> On a voluntary, best‑effort basis we shall not be liable for any
-        claim, damage, loss, cost or removal impact relating to listing or de‑listing.
+        <strong>No recourse:</strong> On a voluntary, best‑effort basis we shall not be liable for
+        any claim, damage, loss, cost or removal impact relating to listing or de‑listing.
       </li>
       <li>
-        <strong>Indemnity:</strong> Submitters represent they possess rights to submit materials and will
-        indemnify and hold harmless European OpenSource against third‑party claims arising from their
-        Content or misrepresentations.
+        <strong>Indemnity:</strong> Submitters represent they possess rights to submit materials and
+        will indemnify and hold harmless European OpenSource against third‑party claims arising from
+        their Content or misrepresentations.
       </li>
       <li>
-        <strong>License to use submissions:</strong> Grant of a worldwide, non‑exclusive, transferable
-        (solely for infrastructure/service providers), sub‑licensable (for caching/CDN), royalty‑free
-        license to host, reproduce, cache, display, index, adapt (formatting only) and communicate submissions
-        for review, listing, promotion and archival. Archival copies may persist for compliance / history.
+        <strong>License to use submissions:</strong> Grant of a worldwide, non‑exclusive,
+        transferable (solely for infrastructure/service providers), sub‑licensable (for
+        caching/CDN), royalty‑free license to host, reproduce, cache, display, index, adapt
+        (formatting only) and communicate submissions for review, listing, promotion and archival.
+        Archival copies may persist for compliance / history.
       </li>
     </ul>
 
@@ -284,10 +295,7 @@ import { BaseLayout } from "@walle/layouts";
       offering curated links and metadata, not continuous active monitoring.
     </p>
     <h5>11.1 Submitting a Notice</h5>
-    <p>
-      Send an email to <code>support</code> [@] <code>europeanopensource</code> [.] <code>eu</code>
-      including:
-    </p>
+    <p>A notice must include:</p>
     <ul>
       <li>Full name and affiliation (if any) and contact email.</li>
       <li>Precise URL(s) and description of allegedly illegal or infringing Content.</li>
@@ -381,11 +389,10 @@ import { BaseLayout } from "@walle/layouts";
         protection provisions of your local jurisdiction (Rome I Regulation).
       </li>
       <li>
-        Subject to those protections, these Terms shall be governed by the laws of <strong
-          >Italy</strong
-        > without regard to conflict of law rules, and the courts of <strong>Rome, Italy</strong> shall
-        have exclusive jurisdiction, except where mandatory jurisdiction rules (e.g. Brussels I Recast)
-        apply.
+        Subject to those protections, these Terms shall be governed by the laws of{" "}
+        <strong>Italy</strong> without regard to conflict of law rules, and the courts of{" "}
+        <strong>Rome, Italy</strong> shall have exclusive jurisdiction, except where mandatory
+        jurisdiction rules (e.g. Brussels I Recast) apply.
       </li>
     </ul>
 
@@ -400,53 +407,53 @@ import { BaseLayout } from "@walle/layouts";
 
     <h4>19. Accessibility & Inclusion</h4>
     <ul>
-      <li>
-        We pursue continuous improvement aligned with WCAG and inclusive design principles. Please
-        report accessibility issues to <code>support</code> [@] <code>europeanopensource</code> [.] <code
-          >eu</code
-        >.
-      </li>
+      <li>We pursue continuous improvement aligned with WCAG and inclusive design principles.</li>
     </ul>
 
     <h4>20. Miscellaneous</h4>
     <ul>
       <li>
-        <strong>Severability:</strong> Invalid or unenforceable provisions are modified to the minimum
-        extent necessary or severed; remaining provisions remain in effect.
+        <strong>Severability:</strong> Invalid or unenforceable provisions are modified to the
+        minimum extent necessary or severed; remaining provisions remain in effect.
       </li>
       <li>
-        <strong>No waiver:</strong> Failure or delay in exercising rights is not a waiver; any waiver
-        must be in writing.
+        <strong>No waiver:</strong> Failure or delay in exercising rights is not a waiver; any
+        waiver must be in writing.
       </li>
       <li>
-        <strong>Assignment:</strong> You may not assign or transfer rights or obligations without prior
-        written consent; we may assign as part of organizational restructuring of the not‑for‑profit initiative.
+        <strong>Assignment:</strong> You may not assign or transfer rights or obligations without
+        prior written consent; we may assign as part of organizational restructuring of the
+        not‑for‑profit initiative.
       </li>
       <li>
-        <strong>Entire agreement:</strong> These Terms (plus incorporated policies) constitute the entire
-        agreement regarding Platform use.
+        <strong>Entire agreement:</strong> These Terms (plus incorporated policies) constitute the
+        entire agreement regarding Platform use.
       </li>
       <li>
-        <strong>Language:</strong> English version prevails; translations are non‑binding convenience
-        copies.
+        <strong>Language:</strong> English version prevails; translations are non‑binding
+        convenience copies.
       </li>
       <li>
         <strong>Headings:</strong> Headings are for convenience and do not affect interpretation.
       </li>
       <li>
-        <strong>Relationship:</strong> No partnership, joint venture, employment or agency relationship
-        is created by use of the Platform.
+        <strong>Relationship:</strong> No partnership, joint venture, employment or agency
+        relationship is created by use of the Platform.
       </li>
       <li>
-        <strong>Survival:</strong> Sections relating to intellectual property, submissions license, disclaimers,
-        limitation, governing law, indemnity and miscellaneous survive termination of use.
+        <strong>Survival:</strong> Sections relating to intellectual property, submissions license,
+        disclaimers, limitation, governing law, indemnity and miscellaneous survive termination of
+        use.
       </li>
       <li>
-        <strong>Electronic communications:</strong> You consent to receiving communications electronically
-        and agree such satisfy legal requirements for written communication to the extent permitted.
+        <strong>Electronic communications:</strong> You consent to receiving communications
+        electronically and agree such satisfy legal requirements for written communication to the
+        extent permitted.
       </li>
     </ul>
 
-    <p><em>Last Updated: 8 February 2026</em></p>
+    <p>
+      <em>Last Updated: 8 February 2026</em>
+    </p>
   </main>
 </BaseLayout>

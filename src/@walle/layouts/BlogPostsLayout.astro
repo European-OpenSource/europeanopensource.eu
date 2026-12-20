@@ -2,49 +2,55 @@
 import { card as BasicCard } from "virtual:walle-components";
 import CollectionFilters from "@walle/components/features/CollectionFilters.astro";
 import BaseLayout from "./BaseLayout.astro";
-import { formatDate, label, resolveInternalUrl } from "@walle/utils";
-import { getCollection, type CollectionEntry } from "astro:content";
+import { formatDate, labeler, locale as siteLocale, resolveInternalUrl } from "@walle/utils";
+import { getCollection } from "astro:content";
+import type { PostEntry } from "./types";
+const label = labeler(Astro.currentLocale);
 
 export type { BlogPostsLayoutProps as Props } from "./types";
 
 const {
-  headerTitle = "Blog",
+  headerTitle,
   posts,
   postsCollection = "posts",
   filterTags,
   showFilters = true,
+  headerLanguage,
+  headerTranslations,
 } = Astro.props;
 
-let postsToUse = posts && posts.length > 0 ? posts : await getCollection(postsCollection);
+let postsToUse: PostEntry[] =
+  posts && posts.length > 0
+    ? posts
+    : ((await getCollection(postsCollection as never)) as PostEntry[]);
 
-// Filter out draft posts
 postsToUse = postsToUse.filter((post: any) => !post.data.draft);
 
-// Apply tag filtering if specified
 if (filterTags && filterTags.length > 0) {
   postsToUse = postsToUse.filter((post: any) =>
     post.data.tags?.some((tag: string) => filterTags.includes(tag))
   );
 }
 
-// Sort posts by publish date (newest first)
 const sortedPosts = postsToUse.sort((a: any, b: any) => {
   const dateA = a.data.publishDate ? new Date(a.data.publishDate) : new Date(0);
   const dateB = b.data.publishDate ? new Date(b.data.publishDate) : new Date(0);
   return dateB.getTime() - dateA.getTime();
 });
 
-// Extract unique categories from posts for filtering
 const allCategories: string[] = Array.from(
   new Set(postsToUse.flatMap((post: any) => post.data.tags || []).filter(Boolean))
 ).sort() as string[];
 
-// The first tag is the card's badge.
-const badgeFor = (post: CollectionEntry<"posts">) =>
+const badgeFor = (post: PostEntry) =>
   post.data.tags?.length ? { text: post.data.tags[0], variant: "secondary" as const } : undefined;
 ---
 
-<BaseLayout headerTitle={headerTitle}>
+<BaseLayout
+  headerTitle={label("blog.title", headerTitle)}
+  headerLanguage={headerLanguage}
+  headerTranslations={headerTranslations}
+>
   <slot name="head" slot="head" />
   <div class="blog-layout">
     <div class="blog-layout__header">
@@ -52,48 +58,49 @@ const badgeFor = (post: CollectionEntry<"posts">) =>
     </div>
 
     <div class="blog-layout__container">
-      {
-        showFilters && allCategories.length > 0 && (
-          <CollectionFilters
-            facets={[{ key: "category", label: "Category", options: allCategories }]}
-            labels={{ searchPlaceholder: "Search posts…", status: "{n} posts shown" }}
-          />
-        )
-      }
+      {showFilters && allCategories.length > 0 && (
+        <CollectionFilters
+          facets={[{ key: "category", label: label("blog.category"), options: allCategories }]}
+          labels={{
+            searchPlaceholder: label("blog.searchPlaceholder"),
+            status: label("blog.status"),
+          }}
+        />
+      )}
 
       <slot name="before" />
-      {
-        sortedPosts.length === 0 ? (
-          <div class="blog-layout__empty">
-            <p>{label("blog.empty")}</p>
-          </div>
-        ) : (
-          <div class="blog-layout__grid">
-            {sortedPosts.map((post: CollectionEntry<"posts">) => (
-              <div
-                data-filter-item
-                data-category={(post.data.tags || []).join(",")}
-                data-search={`${post.data.title} ${post.data.description ?? ""}`}
-              >
-                <BasicCard
-                  title={post.data.title}
-                  content={post.data.description}
-                  href={resolveInternalUrl(`/blog/${post.id}`)}
-                  image={{
-                    src: resolveInternalUrl(post.data.image || "/img/posts/default.svg"),
-                    alt: post.data.title,
-                  }}
-                  badge={badgeFor(post)}
-                  publishDate={
-                    post.data.publishDate ? formatDate(post.data.publishDate.toString()) : null
-                  }
-                  target="_self"
-                />
-              </div>
-            ))}
-          </div>
-        )
-      }
+      {sortedPosts.length === 0 ? (
+        <div class="blog-layout__empty">
+          <p>{label("blog.empty")}</p>
+        </div>
+      ) : (
+        <div class="blog-layout__grid">
+          {sortedPosts.map((post: PostEntry) => (
+            <div
+              data-filter-item
+              data-category={(post.data.tags || []).join(",")}
+              data-search={`${post.data.title} ${post.data.description ?? ""}`}
+            >
+              <BasicCard
+                title={post.data.title}
+                content={post.data.description}
+                href={resolveInternalUrl(`/blog/${post.id}`)}
+                image={{
+                  src: resolveInternalUrl(post.data.image || "/img/posts/default.svg"),
+                  alt: post.data.title,
+                }}
+                badge={badgeFor(post)}
+                publishDate={
+                  post.data.publishDate
+                    ? formatDate(post.data.publishDate.toString(), siteLocale(Astro.currentLocale))
+                    : null
+                }
+                target="_self"
+              />
+            </div>
+          ))}
+        </div>
+      )}
       <slot name="after" />
     </div>
   </div>
@@ -131,7 +138,6 @@ const badgeFor = (post: CollectionEntry<"posts">) =>
       font-size: var(--font-size-body);
     }
 
-    /* Mobile First - smartphones */
     @media (max-width: 640px) {
       .blog-layout__container {
         padding: 0 16px 40px;
@@ -147,7 +153,6 @@ const badgeFor = (post: CollectionEntry<"posts">) =>
       }
     }
 
-    /* Tablet portrait */
     @media (min-width: 641px) and (max-width: 768px) {
       .blog-layout__container {
         padding: 0 24px 48px;
@@ -159,7 +164,6 @@ const badgeFor = (post: CollectionEntry<"posts">) =>
       }
     }
 
-    /* Tablet landscape */
     @media (min-width: 769px) and (max-width: 1024px) {
       .blog-layout__container {
         padding: 0 28px 56px;
@@ -171,7 +175,6 @@ const badgeFor = (post: CollectionEntry<"posts">) =>
       }
     }
 
-    /* Desktop */
     @media (min-width: 1025px) and (max-width: 1440px) {
       .blog-layout__container {
         padding: 0 32px 64px;
@@ -183,7 +186,6 @@ const badgeFor = (post: CollectionEntry<"posts">) =>
       }
     }
 
-    /* Large Desktop */
     @media (min-width: 1441px) {
       .blog-layout__container {
         max-width: 1600px;

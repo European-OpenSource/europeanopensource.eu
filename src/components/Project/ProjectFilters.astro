@@ -58,7 +58,9 @@ const allCountries = [
           <div class="select-wrapper">
             <select name="category" id="category" class="filter-select">
               <option value="">All Categories</option>
-              {allCategories.map((category) => <option value={category}>{category}</option>)}
+              {allCategories.map((category) => (
+                <option value={category}>{category}</option>
+              ))}
             </select>
             <Icon name="fa:chevron-down" class="select-icon" size={13} />
           </div>
@@ -68,7 +70,9 @@ const allCountries = [
           <div class="select-wrapper">
             <select name="language" id="language" class="filter-select">
               <option value="">All Languages</option>
-              {allLanguages.map((language) => <option value={language}>{language}</option>)}
+              {allLanguages.map((language) => (
+                <option value={language}>{language}</option>
+              ))}
             </select>
             <Icon name="fa:chevron-down" class="select-icon" size={13} />
           </div>
@@ -78,7 +82,9 @@ const allCountries = [
           <div class="select-wrapper">
             <select name="country" id="country" class="filter-select">
               <option value="">All Countries</option>
-              {allCountries.map((country) => <option value={toSlug(country)}>{country}</option>)}
+              {allCountries.map((country) => (
+                <option value={toSlug(country)}>{country}</option>
+              ))}
             </select>
             <Icon name="fa:chevron-down" class="select-icon" size={13} />
           </div>
@@ -88,7 +94,9 @@ const allCountries = [
           <div class="select-wrapper">
             <select name="license" id="license" class="filter-select">
               <option value="">All Licenses</option>
-              {allLicenses.map((license) => <option value={license}>{license}</option>)}
+              {allLicenses.map((license) => (
+                <option value={license}>{license}</option>
+              ))}
             </select>
             <Icon name="fa:chevron-down" class="select-icon" size={13} />
           </div>

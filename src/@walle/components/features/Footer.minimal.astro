@@ -1,9 +1,9 @@
 ---
-// Minimal footer variant: single centered row, navigation links + copyright, no social/brand block.
 // Selected via `components.footer = "minimal"` in app.json, resolved by virtual:walle-components.
 import type { FooterConfig, NavigationLink } from "@walle/config";
 import config from "@walle/config";
-import { label as t, resolveInternalUrl } from "@walle/utils";
+import { labeler, resolveInternalUrl } from "@walle/utils";
+const t = labeler(Astro.currentLocale);
 
 const footerConfig: FooterConfig = config.footer;
 const today = new Date();
@@ -15,23 +15,21 @@ const label = footerConfig.logo?.title || footerConfig.logo?.license || "";
 <footer class="footer-minimal">
   <nav class="footer-minimal__nav" aria-label={t("footer.nav")}>
     <ul>
-      {
-        navigationLinks.map((item: NavigationLink) => (
-          <li>
-            <a href={resolveInternalUrl(item.url)}>{item.name}</a>
-          </li>
-        ))
-      }
+      {navigationLinks.map((item: NavigationLink) => (
+        <li>
+          <a href={resolveInternalUrl(item.url)}>{item.name}</a>
+        </li>
+      ))}
     </ul>
   </nav>
-  <span class="footer-minimal__license">{today.getFullYear()} &copy; {label}</span>
+  <span class="footer-minimal__license">
+    {today.getFullYear()} &copy; {label}
+  </span>
 </footer>
 
 <style>
   @layer walle.components {
     .footer-minimal {
-      /* `--footer-link-color` defaults to `inherit` rather than a fixed token, so nav links
-         keep matching the footer's own text color by default. */
       --footer-bg: var(--gray);
       --footer-fg: var(--text-muted);
       --footer-link-color: inherit;

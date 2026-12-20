@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 /**
  * Alternative project card variant with simplified layout and detail link
  */
@@ -33,7 +34,7 @@ const data = Astro.props;
         variant="primary"
         size="small"
         class="project-card__category"
-        href={`/projects/category/${toSlug(data.category)}`}
+        href={resolveInternalUrl(`/projects/category/${toSlug(data.category)}`)}
       />
     </div>
     <div>
@@ -50,22 +51,20 @@ const data = Astro.props;
 
   <div class="project-card__body">
     <p class="project-card__description">{data.description}</p>
-    {
-      data.tags && data.tags.length > 0 && (
-        <div class="project-card__tags" aria-label="Project tags">
-          {data.tags.slice(0, 3).map((tag) => (
-            <Badge
-              text={tag}
-              icon="fa:hashtag"
-              variant="secondary"
-              size="small"
-              class="project-card__tag"
-              iconPosition="start"
-            />
-          ))}
-        </div>
-      )
-    }
+    {data.tags && data.tags.length > 0 && (
+      <div class="project-card__tags" aria-label="Project tags">
+        {data.tags.slice(0, 3).map((tag) => (
+          <Badge
+            text={tag}
+            icon="fa:hashtag"
+            variant="secondary"
+            size="small"
+            class="project-card__tag"
+            iconPosition="start"
+          />
+        ))}
+      </div>
+    )}
   </div>
 
   <footer class="project-card__footer">

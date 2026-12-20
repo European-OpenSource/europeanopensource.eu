@@ -2,7 +2,10 @@
 import { Icon } from "astro-icon/components";
 import type { BaseProps } from "../shared/types";
 import { splitProps } from "../shared/attrs";
-import { label } from "@walle/utils";
+import { labeler } from "@walle/utils";
+import { breadcrumbJsonLd } from "@walle/utils/structured-data";
+import StructuredData from "./StructuredData.astro";
+const label = labeler(Astro.currentLocale);
 
 export interface BreadcrumbItem {
   /**
@@ -31,42 +34,46 @@ export interface Props extends BaseProps<"nav"> {
    * Custom separator (default: chevron-right)
    */
   separator?: string;
+
+  /**
+   * Emit a schema.org BreadcrumbList next to the nav (default: true). The last item points
+   * at the current page URL.
+   */
+  jsonLd?: boolean;
 }
 
-const OWN_KEYS = ["items", "separator", "class"] as const;
+const OWN_KEYS = ["items", "separator", "class", "jsonLd"] as const;
 const { own, rest } = splitProps(Astro.props, OWN_KEYS);
-const { items = [], class: className } = own;
+const { items = [], class: className, jsonLd = true } = own;
+const ld =
+  jsonLd && items.length ? breadcrumbJsonLd(items, Astro.url, Astro.site ?? Astro.url) : null;
 ---
 
+{ld && <StructuredData data={ld} />}
 <nav aria-label={label("breadcrumbs.nav")} class:list={["breadcrumbs", className]} {...rest}>
   <ol>
-    {
-      items.map((item, index) => (
-        <li class={index === items.length - 1 ? "current" : ""}>
-          {index > 0 && (
-            <span class="separator" aria-hidden="true">
-              {" "}
-              /{" "}
-            </span>
-          )}
+    {items.map((item, index) => (
+      <li class={index === items.length - 1 ? "current" : ""}>
+        {index > 0 && (
+          <span class="separator" aria-hidden="true">
+            {" "}
+            /{" "}
+          </span>
+        )}
 
-          {item.href && index !== items.length - 1 ? (
-            <a href={item.href}>
-              {item.icon && <Icon name={item.icon} class="item-icon" aria-hidden="true" />}
-              <span>{item.label}</span>
-            </a>
-          ) : (
-            <span
-              class="current-item"
-              aria-current={index === items.length - 1 ? "page" : undefined}
-            >
-              {item.icon && <Icon name={item.icon} class="item-icon" aria-hidden="true" />}
-              <span>{item.label}</span>
-            </span>
-          )}
-        </li>
-      ))
-    }
+        {item.href && index !== items.length - 1 ? (
+          <a href={item.href}>
+            {item.icon && <Icon name={item.icon} class="item-icon" aria-hidden="true" />}
+            <span>{item.label}</span>
+          </a>
+        ) : (
+          <span class="current-item" aria-current={index === items.length - 1 ? "page" : undefined}>
+            {item.icon && <Icon name={item.icon} class="item-icon" aria-hidden="true" />}
+            <span>{item.label}</span>
+          </span>
+        )}
+      </li>
+    ))}
   </ol>
 </nav>
 
@@ -75,6 +82,8 @@ const { items = [], class: className } = own;
     .breadcrumbs {
       /* Public properties */
       --breadcrumbs-color: var(--primary);
+      --breadcrumbs-color-hover: var(--primary-dark);
+      --breadcrumbs-bg-hover: color-mix(in srgb, var(--primary) 5%, transparent);
       --breadcrumbs-current-color: var(--text-muted);
       --breadcrumbs-separator-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
 
@@ -111,8 +120,8 @@ const { items = [], class: className } = own;
     }
 
     .breadcrumbs a:hover {
-      background: color-mix(in srgb, var(--primary) 5%, transparent);
-      color: var(--primary-dark);
+      background: var(--breadcrumbs-bg-hover);
+      color: var(--breadcrumbs-color-hover);
     }
 
     .current-item {
@@ -125,11 +134,8 @@ const { items = [], class: className } = own;
       min-width: 0;
     }
 
-    /* Safety net, not a visual change: an over-long label is clipped here instead of pushing
-           the page wider than the viewport. `min-width: 0` on both the <li> and the flex parent
-           is required for the text to shrink at all: flex items default to min-width: auto and
-           refuse to go below their content width, so overflow/text-overflow alone would do
-           nothing without it. */
+    /* Flex items default to min-width: auto, so text-overflow has no effect unless
+           `min-width: 0` is set on both the <li> and the flex parent. */
     .breadcrumbs li {
       min-width: 0;
     }
@@ -158,20 +164,16 @@ const { items = [], class: className } = own;
         font-size: 0.85rem;
       }
 
-      /* Hide Home (first item) on mobile, show immediate parent + current */
       .breadcrumbs li:first-child {
         display: none;
       }
 
-      /* Hide the leading separator on the item that becomes first visible */
       .breadcrumbs li:first-child + li .separator {
         display: none;
       }
 
-      /* Drop the current page too, same reasoning that already drops Home: it duplicates the
-                 page's own <h1>. `:not(:nth-child(2))` guards a two-item trail (Home / Current): with
-                 Home already hidden, the second child is the first crumb still visible, so hiding
-                 the current one too would leave an empty nav. */
+      /* `:not(:nth-child(2))`: in a two-item trail the current item is the only one
+                 visible once Home is hidden. */
       .breadcrumbs li.current:not(:nth-child(2)) {
         display: none;
       }

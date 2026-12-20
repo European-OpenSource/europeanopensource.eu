@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 // Redirect target of the Tally form D48rGp (redirectOnCompletion). Not linked from the site.
 import { BaseLayout } from "@walle/layouts";
 import { Button } from "@walle/components";
@@ -17,8 +18,14 @@ import { Button } from "@walle/components";
     </p>
 
     <nav class="thank-you__links" aria-label="Main sections">
-      <Button href="/form" text="Submit another project" variant="secondary" outline size="small" />
-      <Button href="/projects" text="Browse the catalog" size="small" />
+      <Button
+        href={resolveInternalUrl("/form")}
+        text="Submit another project"
+        variant="secondary"
+        outline
+        size="small"
+      />
+      <Button href={resolveInternalUrl("/projects")} text="Browse the catalog" size="small" />
     </nav>
   </section>
 </BaseLayout>

@@ -1,5 +1,4 @@
 @layer walle.utilities {
-  /* List marker control */
   ul.no-markers,
   ol.no-markers,
   ul.no-markers li,
@@ -13,7 +12,6 @@
     content: "";
   }
 
-  /* Utility class for screen readers */
   .sr-only {
     position: absolute;
     width: 1px;
@@ -26,12 +24,13 @@
     border-width: 0;
   }
 
-  /* Skip link - appears on focus to allow jumping to main content */
+  /* Skip link: visible only on focus. */
   .skip-link {
     position: absolute;
     top: 0;
     left: 0;
-    transform: translateY(-100%);
+    /* One pixel more than its height: a fractional height would leave a line on screen. */
+    transform: translateY(calc(-100% - 1px));
     background: var(--text);
     color: var(--surface);
     padding: 0.75rem 1rem;
@@ -49,7 +48,6 @@
     transform: translateY(0);
   }
 
-  /* Container utility */
   .container {
     max-width: 1200px;
     margin: 0 auto;

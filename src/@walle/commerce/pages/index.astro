@@ -5,18 +5,18 @@ import ProductBuyCard from "@walle/commerce/ProductBuyCard.astro";
 import { resolveInternalUrl } from "@walle/utils";
 import { defaultVariant, shopifyEnabled, type ShopifyProduct } from "@walle/commerce/shopify";
 import config from "@walle/config";
-import { label } from "@walle/utils/i18n";
-import { getCollection } from "astro:content";
+import { labeler, locale as siteLocale } from "@walle/utils/i18n";
+import { getProducts } from "@walle/commerce/products";
+const label = labeler(Astro.currentLocale);
 
 // Reads `commerce.mode` directly rather than through feature-gating at the module graph level.
 const commerce = config.app.commerce;
 const showBuyButton = commerce?.mode === "shop";
-const locale = config.app.website.language ?? "en-US";
+const locale = siteLocale(Astro.currentLocale);
 const addToCartLabel = label("cart.add");
 const showAddToCartOnCards = commerce?.showAddToCartOnCards ?? true;
 
-const entries = await getCollection("products");
-const products = entries.map((e) => e.data as ShopifyProduct);
+const products = await getProducts();
 
 const productImage = (url: string) => (url.startsWith("http") ? url : resolveInternalUrl(url));
 
@@ -47,55 +47,49 @@ function toCard(p: ShopifyProduct) {
   <SectionHeaderStandard title={label("products.title")} variant="primary" filled={true} />
 
   <div class="products">
-    {
-      !shopifyEnabled() && (
-        <p class="products__note">
-          Showing the bundled demo catalog. Set <code>PUBLIC_SHOPIFY_STORE</code> and
-          <code>PUBLIC_SHOPIFY_STOREFRONT_TOKEN</code> to load a live Shopify catalog with no code
-          change.
-        </p>
-      )
-    }
+    {!shopifyEnabled() && (
+      <p class="products__note">
+        Showing the bundled demo catalog. Set <code>PUBLIC_SHOPIFY_STORE</code> and
+        <code>PUBLIC_SHOPIFY_STOREFRONT_TOKEN</code> to load a live Shopify catalog with no code
+        change.
+      </p>
+    )}
 
-    {
-      types.length > 1 && (
-        <CollectionFilters
-          facets={[{ key: "type", label: label("products.type"), options: types }]}
-          labels={{
-            searchPlaceholder: label("products.searchPlaceholder"),
-            status: label("products.status"),
-          }}
-        />
-      )
-    }
+    {types.length > 1 && (
+      <CollectionFilters
+        facets={[{ key: "type", label: label("products.type"), options: types }]}
+        labels={{
+          searchPlaceholder: label("products.searchPlaceholder"),
+          status: label("products.status"),
+        }}
+      />
+    )}
 
-    {
-      products.length === 0 ? (
-        <p class="products__empty">{label("products.empty")}</p>
-      ) : (
-        <div class="products__grid">
-          {products.map((p) => (
-            <div
-              data-filter-item
-              data-type={p.productType}
-              data-search={`${p.title} ${p.tags.join(" ")}`}
-            >
-              {showBuyButton ? (
-                <ProductBuyCard
-                  product={p}
-                  locale={locale}
-                  showAddToCart={showAddToCartOnCards}
-                  showQuantity={false}
-                  addLabel={addToCartLabel}
-                />
-              ) : (
-                <ProductCard product={toCard(p)} />
-              )}
-            </div>
-          ))}
-        </div>
-      )
-    }
+    {products.length === 0 ? (
+      <p class="products__empty">{label("products.empty")}</p>
+    ) : (
+      <div class="products__grid">
+        {products.map((p) => (
+          <div
+            data-filter-item
+            data-type={p.productType}
+            data-search={`${p.title} ${p.tags.join(" ")}`}
+          >
+            {showBuyButton ? (
+              <ProductBuyCard
+                product={p}
+                locale={locale}
+                showAddToCart={showAddToCartOnCards}
+                showQuantity={false}
+                addLabel={addToCartLabel}
+              />
+            ) : (
+              <ProductCard product={toCard(p)} />
+            )}
+          </div>
+        ))}
+      </div>
+    )}
   </div>
 </BaseLayout>
 

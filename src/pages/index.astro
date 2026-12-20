@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 import SectionHeaderHome from "@components/HeaderHome.astro";
 import { Button, Section, SectionFlow } from "@walle/components";
 import { BaseLayout } from "@walle/layouts";
@@ -44,13 +45,15 @@ const submissionSteps = [
 
   <Section title="Our Identity" centered={true}>
     <p>
-      We’re a group of people who <strong>believe in a united European tech ecosystem</strong> and see
-      open source as the only way <strong>to build ethical and equitable sovereignty</strong>.
+      We’re a group of people who <strong>believe in a united European tech ecosystem</strong> and
+      see open source as the only way <strong>to build ethical and equitable sovereignty</strong>.
     </p>
 
     <div class="mv-grid">
       <div class="mv-card mv-card--mission" aria-labelledby="mission-title">
-        <h5 id="mission-title" class="mv-title">Mission</h5>
+        <h5 id="mission-title" class="mv-title">
+          Mission
+        </h5>
         <blockquote class="mv-quote">
           <p>
             Building a platform to unite the European open-source ecosystem by connecting those who
@@ -59,7 +62,9 @@ const submissionSteps = [
         </blockquote>
       </div>
       <div class="mv-card mv-card--vision" aria-labelledby="vision-title">
-        <h5 id="vision-title" class="mv-title">Vision</h5>
+        <h5 id="vision-title" class="mv-title">
+          Vision
+        </h5>
         <blockquote class="mv-quote">
           <p>
             We envision a world where technology serves as a means, grounded in freedom, to help
@@ -113,7 +118,12 @@ const submissionSteps = [
       </div>
     </div>
 
-    <Button href="/form" text="Submit Project" variant="secondary" class="mt-xl" />
+    <Button
+      href={resolveInternalUrl("/form")}
+      text="Submit Project"
+      variant="secondary"
+      class="mt-xl"
+    />
   </Section>
   <Section title="Why Join European OpenSource?" centered={true}>
     <div class="benefits-grid">
@@ -151,12 +161,22 @@ const submissionSteps = [
       </div>
     </div>
 
-    <Button href="/form" text="Submit Project" variant="secondary" class="mt-xl" />
+    <Button
+      href={resolveInternalUrl("/form")}
+      text="Submit Project"
+      variant="secondary"
+      class="mt-xl"
+    />
   </Section>
 
   <!-- Submission Flow -->
   <SectionFlow title="How to submit" steps={submissionSteps}>
-    <Button href="/form" text="Submit Project" variant="secondary" class="mt-xl" />
+    <Button
+      href={resolveInternalUrl("/form")}
+      text="Submit Project"
+      variant="secondary"
+      class="mt-xl"
+    />
   </SectionFlow>
 
   <!-- Eligibility Criteria -->
@@ -176,12 +196,12 @@ const submissionSteps = [
         </div>
         <div class="criteria-compact-content">
           <div class="criteria-requirement">
-            <strong>European Connection</strong> Company based in EU, or founders with EU citizenship,
-            or primary maintainer with EU citizenship/residency.
+            <strong>European Connection</strong> Company based in EU, or founders with EU
+            citizenship, or primary maintainer with EU citizenship/residency.
           </div>
           <div class="criteria-requirement">
-            <strong>European Values</strong> Commitment to security, privacy, accessibility & inclusivity,
-            sustainability, and public benefit.
+            <strong>European Values</strong> Commitment to security, privacy, accessibility &
+            inclusivity, sustainability, and public benefit.
           </div>
         </div>
       </div>
@@ -193,10 +213,12 @@ const submissionSteps = [
         </div>
         <div class="criteria-compact-content">
           <div class="criteria-requirement">
-            <strong>Impact</strong> Solves real problems with clear use cases and measurable benefits.
+            <strong>Impact</strong> Solves real problems with clear use cases and measurable
+            benefits.
           </div>
           <div class="criteria-requirement">
-            <strong>Maintenance</strong> Active development, identifiable maintainers, and clear governance.
+            <strong>Maintenance</strong> Active development, identifiable maintainers, and clear
+            governance.
           </div>
           <div class="criteria-requirement">
             <strong>Documentation</strong> User guides, contributor documentation, and clear README.
@@ -205,7 +227,12 @@ const submissionSteps = [
       </div>
     </div>
 
-    <Button href="/form" text="Submit Project" variant="secondary" class="mt-xl" />
+    <Button
+      href={resolveInternalUrl("/form")}
+      text="Submit Project"
+      variant="secondary"
+      class="mt-xl"
+    />
   </Section>
 </BaseLayout>
 
