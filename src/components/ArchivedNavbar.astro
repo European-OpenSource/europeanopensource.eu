@@ -1,0 +1,56 @@
+---
+// Walle's standard navbar plus the archive notice, on every page. The notice is a bar fixed to
+// the bottom of the viewport, so it stays visible without competing with the sticky navbar or
+// the catalog filters at the top. The body is padded by the bar's height so it never hides the
+// footer.
+// Imported by file path, not from @walle/components, so the override does not resolve to itself.
+import Navbar from "../@walle/components/features/Navbar/Navbar.astro";
+---
+
+<div class="archive-banner" role="note">
+  <p>
+    <strong>European Open Source is archived.</strong> This site is a read-only snapshot and is no
+    longer updated.{" "}
+    <a href="https://github.com/European-OpenSource/europeanopensource.eu#why-it-is-archived">
+      Read why
+    </a>
+  </p>
+</div>
+<Navbar {...Astro.props} />
+
+<script>
+  const banner = document.querySelector<HTMLElement>(".archive-banner");
+  if (banner) {
+    const pad = () =>
+      document.body.style.setProperty("--archive-banner-height", `${banner.offsetHeight}px`);
+    new ResizeObserver(pad).observe(banner);
+  }
+</script>
+
+<style>
+  .archive-banner {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 1000;
+    background: var(--text);
+    color: var(--white);
+    padding: var(--space-xs) var(--space-md);
+    text-align: center;
+    font-size: var(--font-size-sm);
+  }
+
+  .archive-banner p,
+  .archive-banner strong {
+    margin: 0;
+    color: inherit;
+  }
+
+  .archive-banner a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  :global(body) {
+    padding-bottom: var(--archive-banner-height, 0);
+  }
+</style>

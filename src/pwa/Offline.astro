@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 // Service worker fallback for uncached pages when offline (see astro.config.mjs).
 import { BaseLayout } from "@walle/layouts";
 import { Button } from "@walle/components";
@@ -17,8 +18,14 @@ import { Button } from "@walle/components";
     </p>
 
     <nav class="offline__links" aria-label="Main sections">
-      <Button href="/" text="Back to home" size="small" />
-      <Button href="/projects" text="Browse the catalog" variant="secondary" outline size="small" />
+      <Button href={resolveInternalUrl("/")} text="Back to home" size="small" />
+      <Button
+        href={resolveInternalUrl("/projects")}
+        text="Browse the catalog"
+        variant="secondary"
+        outline
+        size="small"
+      />
     </nav>
   </section>
 </BaseLayout>

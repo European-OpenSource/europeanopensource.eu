@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 /**
  * Hero section for homepage with animated EU flags and call-to-action
  */
@@ -44,57 +45,70 @@ const releaseDateIso = "2026-03-18T12:30:00Z";
 
 <section class="hero">
   <div class="content-wrapper">
-    <h1><span class="logo-text">European OpenSource</span></h1>
+    <h1>
+      <span class="logo-text">European OpenSource</span>
+    </h1>
     <h2>Open code, shared future!</h2>
     <div class="countdown" role="status" aria-live="polite" data-release={releaseDateIso}>
       <div class="countdown-label">Next publication</div>
       <div class="countdown-timer" id="countdown-timer">
-        <span class="segment"><span id="cd-days">0</span>d</span>
+        <span class="segment">
+          <span id="cd-days">0</span>d
+        </span>
         <span class="sep">:</span>
-        <span class="segment"><span id="cd-hours">00</span>h</span>
+        <span class="segment">
+          <span id="cd-hours">00</span>h
+        </span>
         <span class="sep">:</span>
-        <span class="segment"><span id="cd-mins">00</span>m</span>
+        <span class="segment">
+          <span id="cd-mins">00</span>m
+        </span>
         <span class="sep">:</span>
-        <span class="segment"><span id="cd-secs">00</span>s</span>
+        <span class="segment">
+          <span id="cd-secs">00</span>s
+        </span>
       </div>
     </div>
-    <Button href="/projects" text="See the Catalog" icon="mdi:arrow-right" variant="secondary" />
+    <Button
+      href={resolveInternalUrl("/projects")}
+      text="See the Catalog"
+      icon="mdi:arrow-right"
+      variant="secondary"
+    />
   </div>
-  {
-    euCountries.map((country, index) => {
-      // Calculate flag positioning and animation timing
-      let top, left;
-      if (index % 4 === 0) {
-        top = Math.random() * 25;
-        left = Math.random() * 100;
-      } else if (index % 4 === 1) {
-        top = Math.random() * 25 + 75;
-        left = Math.random() * 100;
-      } else if (index % 4 === 2) {
-        top = Math.random() * 50 + 25;
-        left = Math.random() * 20;
-      } else {
-        top = Math.random() * 50 + 25;
-        left = Math.random() * 20 + 80;
-      }
-      const fadeDelay = (index * 0.1).toFixed(1);
-      const floatDuration = (5 + Math.random() * 5).toFixed(1);
-      const floatDelay = (Math.random() * 5).toFixed(1);
-      return (
-        <img
-          src={`https://flagcdn.com/w80/${country.code}.png`}
-          alt={country.name}
-          class="flag"
-          style={`
+  {euCountries.map((country, index) => {
+    // Calculate flag positioning and animation timing
+    let top, left;
+    if (index % 4 === 0) {
+      top = Math.random() * 25;
+      left = Math.random() * 100;
+    } else if (index % 4 === 1) {
+      top = Math.random() * 25 + 75;
+      left = Math.random() * 100;
+    } else if (index % 4 === 2) {
+      top = Math.random() * 50 + 25;
+      left = Math.random() * 20;
+    } else {
+      top = Math.random() * 50 + 25;
+      left = Math.random() * 20 + 80;
+    }
+    const fadeDelay = (index * 0.1).toFixed(1);
+    const floatDuration = (5 + Math.random() * 5).toFixed(1);
+    const floatDelay = (Math.random() * 5).toFixed(1);
+    return (
+      <img
+        src={`https://flagcdn.com/w80/${country.code}.png`}
+        alt={country.name}
+        class="flag"
+        style={`
           top: ${top}%;
           left: ${left}%;
           animation-delay: ${fadeDelay}s, ${floatDelay}s;
           animation-duration: 1s, ${floatDuration}s;
         `}
-        />
-      );
-    })
-  }
+      />
+    );
+  })}
   <script>
     (function () {
       const root = document.querySelector(".countdown");

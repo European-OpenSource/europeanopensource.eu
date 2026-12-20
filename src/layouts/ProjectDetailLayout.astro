@@ -1,4 +1,5 @@
 ---
+import { resolveInternalUrl } from "@walle/utils";
 import ProjectCardDetail from "@components/Project/ProjectCardDetail.astro";
 import type { Project } from "@utils/interfaces";
 import { toSlug } from "@utils/index";
@@ -16,8 +17,8 @@ const data = Astro.props;
 const ogImageUrl = data.id ? `${Astro.site}img/og/${data.id}.png` : undefined;
 
 const breadcrumbItems = [
-  { label: "Home", href: "/" },
-  { label: "Projects", href: "/projects" },
+  { label: "Home", href: resolveInternalUrl("/") },
+  { label: "Projects", href: resolveInternalUrl("/projects") },
   { label: data.name },
 ];
 ---
@@ -30,26 +31,24 @@ const breadcrumbItems = [
         variant="primary"
         size="large"
         class="project-detail-badges__category"
-        href={`/projects/category/${toSlug(data.category)}`}
+        href={resolveInternalUrl(`/projects/category/${toSlug(data.category)}`)}
       />
-      {
-        data.country.map((c) => (
-          <Badge
-            text={c}
-            variant="secondary"
-            size="large"
-            icon="fa:globe"
-            iconPosition="start"
-            href={`/projects/country/${toSlug(c)}`}
-          />
-        ))
-      }
+      {data.country.map((c) => (
+        <Badge
+          text={c}
+          variant="secondary"
+          size="large"
+          icon="fa:globe"
+          iconPosition="start"
+          href={resolveInternalUrl(`/projects/country/${toSlug(c)}`)}
+        />
+      ))}
     </div>
   </SectionHeaderStandard>
 
   <section class="project-detail-section">
     <div class="container">
-      <a href="/projects" class="back-link">
+      <a href={resolveInternalUrl("/projects")} class="back-link">
         <Icon name="fa:arrow-left" class="back-link__icon" aria-hidden="true" />
         Back to projects
       </a>
@@ -63,43 +62,41 @@ const breadcrumbItems = [
         </div>
 
         <aside class="project-detail-sidebar">
-          {
-            data.owner && (
-              <div class="sidebar-card owner-card">
-                <div class="sidebar-card__header">Owner</div>
+          {data.owner && (
+            <div class="sidebar-card owner-card">
+              <div class="sidebar-card__header">Owner</div>
 
-                <div class="owner-identity">
-                  <span class="owner-name">{data.owner.name}</span>
-                  <div class="owner-chips">
-                    <Badge text={data.owner.type.toUpperCase()} size="small" muted />
-                    {data.owner.is_a_startup && (
-                      <span class="startup-chip">
-                        <Icon name="fa:rocket" />
-                        Startup
-                      </span>
-                    )}
-                  </div>
+              <div class="owner-identity">
+                <span class="owner-name">{data.owner.name}</span>
+                <div class="owner-chips">
+                  <Badge text={data.owner.type.toUpperCase()} size="small" muted />
+                  {data.owner.is_a_startup && (
+                    <span class="startup-chip">
+                      <Icon name="fa:rocket" />
+                      Startup
+                    </span>
+                  )}
                 </div>
-
-                {data.owner.description && <p class="owner-desc">{data.owner.description}</p>}
-
-                {data.owner.url_website && (
-                  <div class="owner-footer">
-                    <Button
-                      href={data.owner.url_website}
-                      target="_blank"
-                      text="Visit Website"
-                      icon="fa:external-link"
-                      variant="secondary"
-                      outline={true}
-                      size="small"
-                      fullWidth={true}
-                    />
-                  </div>
-                )}
               </div>
-            )
-          }
+
+              {data.owner.description && <p class="owner-desc">{data.owner.description}</p>}
+
+              {data.owner.url_website && (
+                <div class="owner-footer">
+                  <Button
+                    href={data.owner.url_website}
+                    target="_blank"
+                    text="Visit Website"
+                    icon="fa:external-link"
+                    variant="secondary"
+                    outline={true}
+                    size="small"
+                    fullWidth={true}
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           <div class="sidebar-card">
             <div class="sidebar-card__header">Resources</div>
