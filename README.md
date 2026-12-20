@@ -31,8 +31,6 @@ Thanks to all the contributors (more than 100 people), to all the projects liste
 over these years, and to the communities and events across Italy we partnered with. All of this
 let me meet many people, learn new things and challenge myself.
 
-Fabrizio Cafolla
-
 ## About
 
 **European OpenSource** is a community-driven platform connecting developers, companies, and institutions across Europe to build a transparent and sovereign digital future through open-source innovation. It provides a catalog of European open-source projects.
