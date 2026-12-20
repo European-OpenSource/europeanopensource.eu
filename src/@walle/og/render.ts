@@ -1,12 +1,12 @@
+import type { OgFont } from "./fonts";
 import type { OgTheme } from "./theme";
+import { OG_IMAGE_SIZE } from "./size";
 
 export type OgEntry = { title: string; subtitle?: string; data: Record<string, unknown> };
 
 /**
- * A satori-compatible element tree. Satori's own input type is `ReactNode` (from "react",
- * which this project never installs; satori itself only needs an object shaped like this,
- * no React runtime involved), so templates are written against this narrower, self-contained
- * type instead and cast at the one point they actually reach satori (`renderOgImage` below).
+ * A satori-compatible element tree. Satori's input type is `ReactNode` from "react", which is
+ * not installed; satori only needs this object shape, cast in `renderOgElement`.
  */
 export type SatoriElement = {
   type: string;
@@ -19,33 +19,27 @@ export type SatoriElement = {
 
 export type OgTemplate = (_entry: OgEntry, _theme: OgTheme) => SatoriElement;
 
-const WIDTH = 1200;
-const HEIGHT = 630;
-
 /**
- * Renders one OG image: satori lays the element tree out to SVG, resvg rasterizes it to a PNG
- * buffer. Both are imported dynamically so a site that never enables `seo.ogImage` never pulls
- * satori/resvg's native binary into its build graph at all.
+ * Lays an element tree out with satori and rasterizes it with resvg's async API, which runs on
+ * the libuv threadpool (the sync `Resvg#render` blocks the event loop). Both libraries are
+ * imported dynamically, so a site without `seo.ogImage` does not load satori/resvg's native
+ * binary. Exported for a site endpoint that composes its own tree.
  */
-export async function renderOgImage(
-  entry: OgEntry,
-  options: { template: OgTemplate; theme: OgTheme }
+export async function renderOgElement(
+  element: SatoriElement,
+  fonts: OgFont[],
+  size: { width: number; height: number } = OG_IMAGE_SIZE
 ): Promise<Buffer> {
-  const { template, theme } = options;
-  const [{ default: satori }, { Resvg }] = await Promise.all([
+  const [{ default: satori }, { renderAsync }] = await Promise.all([
     import("satori"),
     import("@resvg/resvg-js"),
   ]);
 
-  const element = template(entry, theme);
-  // Both casts land on the one boundary where our own narrower types (SatoriElement, OgFont)
-  // meet satori's: it needs `react`'s ReactNode type for `element` (never installed; satori
-  // itself only needs the plain object shape) and a fixed Weight union for `fonts[].weight`
-  // (walle's own config leaves this a plain number, validated loosely by design).
+  // satori types `element` as `react`'s ReactNode (not installed) and `fonts[].weight` as a
+  // fixed Weight union; walle's config types weight as a plain number.
   const svg = await satori(element as unknown as Parameters<typeof satori>[0], {
-    width: WIDTH,
-    height: HEIGHT,
-    fonts: theme.fonts.map((font) => ({
+    ...size,
+    fonts: fonts.map((font) => ({
       name: font.name,
       data: font.data,
       weight: font.weight ?? 400,
@@ -53,5 +47,14 @@ export async function renderOgImage(
     })) as unknown as Parameters<typeof satori>[1]["fonts"],
   });
 
-  return new Resvg(svg).render().asPng();
+  return (await renderAsync(svg)).asPng();
+}
+
+/** Renders one OG image: the template's element tree through {@link renderOgElement}. */
+export async function renderOgImage(
+  entry: OgEntry,
+  options: { template: OgTemplate; theme: OgTheme }
+): Promise<Buffer> {
+  const { template, theme } = options;
+  return renderOgElement(template(entry, theme), theme.fonts);
 }

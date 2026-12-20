@@ -8,8 +8,9 @@
  */
 import type { AppConfig } from "@walle/config";
 import config from "@walle/config";
-import { label as t } from "@walle/utils";
+import { labeler } from "@walle/utils";
 import type { BaseProps, Variant } from "../../shared/types";
+const t = labeler(Astro.currentLocale);
 
 type MapTiles = NonNullable<AppConfig["map"]>["tiles"];
 type Directions = NonNullable<AppConfig["map"]>["directions"];
@@ -92,57 +93,49 @@ function resolveDirectionsUrl(
 }
 ---
 
-{
-  validMarkers.length > 0 && (
-    <section
-      aria-label={regionLabel ?? t("map.region")}
-      {...attrs}
-      class:list={["map", attrs.class]}
-    >
-      <div
-        class="map__container"
-        data-map-container
-        style={height ? `--map-height: ${height}` : undefined}
-        data-zoom={zoom}
-        data-max-zoom={maxZoom}
-        data-scroll-zoom={scrollZoom ? "true" : "false"}
-        data-tiles-url={resolvedTiles.url}
-        data-tiles-attribution={resolvedTiles.attribution}
-        data-tiles-subdomains={resolvedTiles.subdomains}
-        data-tiles-max-zoom={resolvedTiles.maxZoom}
-      />
-      <ol class="map__list" data-map-list>
-        {validMarkers.map((marker) => {
-          const directionsHref =
-            marker.href ?? resolveDirectionsUrl(marker.lat, marker.lng, resolvedDirections);
-          return (
-            <li
-              data-lat={marker.lat}
-              data-lng={marker.lng}
-              data-variant={marker.variant ?? "primary"}
-              data-title={marker.title}
-            >
-              <p class="map__marker-title">{marker.title}</p>
-              {marker.description && <p class="map__marker-description">{marker.description}</p>}
-              {directionsHref && (
-                <a href={directionsHref} target="_blank" rel="noopener noreferrer">
-                  {t("map.directions")}
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  )
-}
+{validMarkers.length > 0 && (
+  <section aria-label={regionLabel ?? t("map.region")} {...attrs} class:list={["map", attrs.class]}>
+    <div
+      class="map__container"
+      data-map-container
+      style={height ? `--map-height: ${height}` : undefined}
+      data-zoom={zoom}
+      data-max-zoom={maxZoom}
+      data-scroll-zoom={scrollZoom ? "true" : "false"}
+      data-tiles-url={resolvedTiles.url}
+      data-tiles-attribution={resolvedTiles.attribution}
+      data-tiles-subdomains={resolvedTiles.subdomains}
+      data-tiles-max-zoom={resolvedTiles.maxZoom}
+    />
+    <ol class="map__list" data-map-list>
+      {validMarkers.map((marker) => {
+        const directionsHref =
+          marker.href ?? resolveDirectionsUrl(marker.lat, marker.lng, resolvedDirections);
+        return (
+          <li
+            data-lat={marker.lat}
+            data-lng={marker.lng}
+            data-variant={marker.variant ?? "primary"}
+            data-title={marker.title}
+          >
+            <p class="map__marker-title">{marker.title}</p>
+            {marker.description && <p class="map__marker-description">{marker.description}</p>}
+            {directionsHref && (
+              <a href={directionsHref} target="_blank" rel="noopener noreferrer">
+                {t("map.directions")}
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+)}
 
 <style>
   @layer walle.components {
-    /* --map-marker-bg/--map-marker-fg are deliberately left undeclared here: the structural
-       rule below falls back to the variant tokens (--variant-bg/--variant-fg), so a marker's
-       own data-variant already colors it, and a site only needs these two to force every
-       marker to one fixed color regardless of variant. */
+    /* --map-marker-bg/--map-marker-fg stay undeclared: the rule below falls back to
+       --variant-bg/--variant-fg, so a site sets them only to force one color on every marker. */
     .map {
       --map-height: 400px;
       --map-radius: var(--radius-md);

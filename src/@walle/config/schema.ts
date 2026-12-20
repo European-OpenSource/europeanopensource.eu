@@ -4,15 +4,12 @@
 // (runtime) both parse with them and throw on a mismatch.
 import { z } from "astro/zod";
 
-// Re-exported so walle/cli/generate-schemas.mjs (outside this package's node_modules
-// resolution scope) can reach `z.toJSONSchema`/`z.prettifyError` through this file's own
-// import instead of importing "astro/zod" directly from a location where it wouldn't resolve.
+// Re-exported for walle/cli/generate-schemas.mjs, where "astro/zod" does not resolve.
 export { z };
 
 /**
- * Declares a removed key. The key stays a known property
- * (so `.strict()` reports the guidance message below instead of a generic "unrecognized
- * key" error) but only ever validates when absent.
+ * Declares a removed key: it stays a known property (so `.strict()` reports the guidance
+ * message instead of "unrecognized key") but only validates when absent.
  */
 function removedKey(guidance: string) {
   const message = `This key has been removed. Use "${guidance}" instead.`;
@@ -29,6 +26,9 @@ function removedKey(guidance: string) {
 const logoSchema = z
   .object({
     src: z.string().optional(),
+    // Navbar only: light version of `src`, shown instead of it over a transparent menu
+    // (`data-navbar-overlay`), before the page scrolls.
+    srcInverse: z.string().optional(),
     title: z.string().optional(),
     url: z.string(),
     width: z.number().optional(),
@@ -57,10 +57,15 @@ const navigationLinkSchema = z
     icon: z.string().optional(),
     target: navigationTarget.optional(),
     dropdown: z.array(dropdownLinkSchema).optional(),
+    // `button` renders the item as a `Button` (desktop and mobile panel) instead of a text link;
+    // `variant` picks its color and only applies to a button. Ignored when `dropdown` is set.
+    type: z.enum(["link", "button"]).optional(),
+    variant: z.enum(["primary", "secondary", "alternative", "site"]).optional(),
+    // Draws a button as an outline (border and text in the variant color).
+    outline: z.boolean().optional(),
   })
   .strict();
 
-// Footer links don't support a dropdown (matches today's footer.schema.json definitions.navigationLink).
 const footerLinkSchema = z
   .object({
     name: z.string().optional(),
@@ -96,6 +101,17 @@ const websiteSchema = z
     language: z.string().optional(),
     titleMaxLength: z.number().int().min(20).optional(),
     descriptionMaxLength: z.number().int().min(50).optional(),
+    // Entries laid over the `WebSite` / `Organization` JSON-LD nodes every page emits: a key
+    // replaces the generated one, a new key is added, `null` removes it (shallow merge).
+    // Without it the nodes carry name, url, logo and, for Organization, `sameAs` from the
+    // footer's icon links.
+    structuredData: z
+      .object({
+        website: z.record(z.string(), z.unknown()).optional(),
+        organization: z.record(z.string(), z.unknown()).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -106,9 +122,8 @@ const astroSchema = z
     trailingSlash: z.enum(["always", "never", "ignore"]).optional(),
     analyticsScriptContent: z.string().optional(),
     sitemapExclude: z.array(z.string()).optional(),
-    // Passed straight through to Astro's native `redirects` config; its own static-output
-    // redirect page already emits refresh/noindex/canonical, so walle only adds the sitemap
-    // exclusion: the redirect source is never listed alongside the destination.
+    // Passed through to Astro's `redirects`, whose static redirect page emits
+    // refresh/noindex/canonical; walle also excludes each redirect source from the sitemap.
     redirects: z
       .record(
         z.string(),
@@ -123,14 +138,12 @@ const astroSchema = z
         ])
       )
       .optional(),
-    // Replaces the old `astro.ssr` shape: a single string toggle rather than a nested
-    // { enabled, adapter } object. Adds the node adapter with `output` left at Astro's
-    // default ("static"), so only routes that declare `prerender = false` render on demand.
+    // Adds the node adapter with `output` left at Astro's default ("static"): only routes
+    // that declare `prerender = false` render on demand.
     adapter: z.enum(["node"]).optional(),
     ssr: removedKey("astro.adapter"),
-    // Astro's own `prefetch` is opt-in and off by default; walle defaults it ON with the
-    // hover strategy: `false` opts a site out entirely. `strategy`/`all` are walle's
-    // own friendlier names for Astro's `defaultStrategy`/`prefetchAll`.
+    // Astro's `prefetch` is off by default; walle defaults it on with the hover strategy and
+    // `false` opts out. `strategy`/`all` map to Astro's `defaultStrategy`/`prefetchAll`.
     prefetch: z
       .union([
         z.literal(false),
@@ -168,10 +181,8 @@ const pwaSchema = z
     scope: z.string().optional(),
     icons: z.array(pwaIconSchema).optional(),
     appleTouchIcon: z.string().optional(),
-    // Offline fallback route: `true` uses walle's managed page, a `./`-prefixed string
-    // swaps in a site file: same "built-in default or site path" contract as `commerce.pages.*`.
-    // Only takes effect when `enabled` is also true (there is no service worker to fall back
-    // through otherwise).
+    // Offline fallback route: `true` uses walle's managed page, a `./`-prefixed string swaps
+    // in a site file (same contract as `commerce.pages.*`). Requires `enabled: true`.
     offline: z.union([z.literal(true), z.string()]).optional(),
   })
   .strict();
@@ -192,11 +203,8 @@ const commerceSchema = z
       })
       .strict()
       .optional(),
-    // Replaced by `commerce.mode === "shop"`.
     showBuyButton: removedKey("commerce.mode"),
-    // Replaced by `website.language`: one locale for the whole site, not a commerce-only one.
     locale: removedKey("website.language"),
-    // Replaced by the `labels` config.
     addToCartLabel: removedKey("labels"),
   })
   .strict();
@@ -212,6 +220,18 @@ const carouselLabelsSchema = z
     zoom: z.string().optional(),
     close: z.string().optional(),
     slide: z.string().optional(),
+  })
+  .strict();
+
+const viewerLabelsSchema = z
+  .object({
+    label: z.string().optional(),
+    previous: z.string().optional(),
+    next: z.string().optional(),
+    close: z.string().optional(),
+    zoomIn: z.string().optional(),
+    zoomOut: z.string().optional(),
+    position: z.string().optional(),
   })
   .strict();
 
@@ -266,8 +286,6 @@ const notFoundLabelsSchema = z
   })
   .strict();
 
-const cardLabelsSchema = z.object({ read: z.string().optional() }).strict();
-
 const productsLabelsSchema = z
   .object({
     title: z.string().optional(),
@@ -275,6 +293,8 @@ const productsLabelsSchema = z
     searchPlaceholder: z.string().optional(),
     status: z.string().optional(),
     empty: z.string().optional(),
+    outOfStock: z.string().optional(),
+    preorder: z.string().optional(),
     related: z.string().optional(),
     galleryHeading: z.string().optional(),
     gallery: z.string().optional(),
@@ -287,6 +307,8 @@ const mapLabelsSchema = z
     region: z.string().optional(),
   })
   .strict();
+
+const languageLabelsSchema = z.object({ nav: z.string().optional() }).strict();
 
 const tocLabelsSchema = z
   .object({
@@ -325,8 +347,18 @@ const blogLabelsSchema = z
     info: z.string().optional(),
     tags: z.string().optional(),
     empty: z.string().optional(),
+    title: z.string().optional(),
+    category: z.string().optional(),
+    searchPlaceholder: z.string().optional(),
+    status: z.string().optional(),
   })
   .strict();
+
+// Kept so that a configuration which sets it stays valid.
+const cardLabelsSchema = z
+  .object({ read: z.string().optional() })
+  .strict()
+  .meta({ deprecated: true, description: "Deprecated: accepted and ignored." });
 
 // Every user-facing/screen-reader string walle emits, grouped by area. Each leaf has an
 // English default in i18n.ts; a component prop for the same label overrides the site value.
@@ -338,6 +370,7 @@ const labelsSchema = z
     card: cardLabelsSchema.optional(),
     breadcrumbs: breadcrumbsLabelsSchema.optional(),
     carousel: carouselLabelsSchema.optional(),
+    viewer: viewerLabelsSchema.optional(),
     filters: filtersLabelsSchema.optional(),
     cart: cartLabelsSchema.optional(),
     price: priceLabelsSchema.optional(),
@@ -350,12 +383,35 @@ const labelsSchema = z
     blog: blogLabelsSchema.optional(),
     products: productsLabelsSchema.optional(),
     map: mapLabelsSchema.optional(),
+    language: languageLabelsSchema.optional(),
   })
   .strict();
 
-// OG images. `enabled` defaults to false (existing sites unchanged on update); the seeded
-// app.json turns it on. `templates`/`fonts` are entirely optional: absent means walle's own
-// managed default template and bundled fallback font.
+// Multilingual sites. `locales` keys are the URL codes Astro routes on; `lang` is the BCP 47 tag
+// for `<html lang>`, hreflang and number/date formatting; `labels` override the base `labels` for
+// that language. Absent block = monolingual site, nothing changes.
+const i18nLocaleSchema = z
+  .object({
+    lang: z.string(),
+    label: z.string(),
+    labels: labelsSchema.optional(),
+  })
+  .strict();
+
+const i18nSchema = z
+  .object({
+    defaultLocale: z.string(),
+    prefixDefaultLocale: z.boolean().optional(),
+    locales: z.record(z.string().regex(/^[A-Za-z0-9_-]+$/), i18nLocaleSchema),
+  })
+  .strict()
+  .refine((i) => i.defaultLocale in i.locales, {
+    path: ["defaultLocale"],
+    message: "defaultLocale must be one of the keys of locales",
+  });
+
+// OG images. `enabled` defaults to false; the seeded app.json turns it on. Absent
+// `templates`/`fonts` mean walle's managed default template and bundled fallback font.
 const ogImageFontSchema = z
   .object({
     name: z.string(),
@@ -376,9 +432,8 @@ const ogImageSchema = z
   })
   .strict();
 
-// RSS feeds. `fields` maps a feed's own vocabulary (title/description/date/categories)
-// to the collection's actual schema keys, so a collection with e.g. `publishDate` instead of
-// `date` doesn't need to be renamed just to feed one.
+// RSS feeds. `fields` maps the feed's title/description/date/categories to the collection's
+// schema keys (e.g. `date` -> `publishDate`).
 const feedFieldsSchema = z
   .object({
     title: z.string().optional(),
@@ -454,6 +509,7 @@ export const appSchema = z
     pwa: pwaSchema.optional(),
     commerce: commerceSchema.optional(),
     labels: labelsSchema.optional(),
+    i18n: i18nSchema.optional(),
     seo: seoSchema.optional(),
     map: mapSchema.optional(),
   })
@@ -462,10 +518,8 @@ export const appSchema = z
 const themePaletteSchema = z.record(z.string(), z.string()).optional();
 const themeScaleSchema = z.record(z.string(), z.string()).optional();
 
-// One entry per self-hosted/managed font family:
-// mapped to an Astro `fonts` config entry with `cssVariable: "--walle-font-<role>"` by
-// define-config.ts, and exposed to components at runtime through the `virtual:walle-fonts`
-// module (Head.astro can't read theme.json itself: it's only ever parsed at build time).
+// One entry per font family: mapped by define-config.ts to an Astro `fonts` entry with
+// `cssVariable: "--walle-font-<role>"` and exposed at runtime through `virtual:walle-fonts`.
 const fontEntrySchema = z
   .object({
     role: z.enum(["body", "heading", "mono"]),
@@ -473,10 +527,8 @@ const fontEntrySchema = z
     provider: z.enum(["local", "google", "fontsource"]),
     weights: z.array(z.union([z.string(), z.number()])).optional(),
     styles: z.array(z.enum(["normal", "italic", "oblique"])).optional(),
-    // Local-only: relative font file path(s) for a single @font-face variant (a variable font
-    // covering the whole `weights` range in one file is the expected case; per-weight static
-    // files are a real Astro feature this schema doesn't expose: add a `variants` array here
-    // if a site needs it).
+    // Local-only: relative font file path(s) for a single @font-face variant covering the
+    // whole `weights` range (a variable font). Per-weight static files are not supported.
     src: z.array(z.string()).optional(),
     // true preloads every weight/style/subset combination Astro generated for this family;
     // false preloads none; an array preloads only the listed weight/style/subset
@@ -495,20 +547,10 @@ const fontEntrySchema = z
         ),
       ])
       .optional(),
-    // The generic family Astro falls back to while the real font loads (and permanently if
-    // it fails). Astro only generates a metric-matched fallback @font-face (eliminating the
-    // layout shift on swap) for a fixed set of generics it has system-font metrics for; the
-    // others (cursive, fantasy, ...) are CSS-valid but silently skip that optimization, so
-    // this enum only lists the ones that actually get it. Default "sans-serif" matches
-    // Astro's own default, but a serif or monospace font should set this explicitly: the
-    // wrong generic still shifts layout, just by less than falling all the way to Arial.
+    // Generic family used while the font loads or if it fails. Astro generates a
+    // metric-matched fallback @font-face only for these generics. Default "sans-serif".
     fallback: z.enum(["serif", "sans-serif", "monospace", "system-ui"]).optional(),
-    // CSS font-display: how the browser paints text while this font is still downloading.
-    // Astro defaults to "swap" (fallback text visible immediately, swaps to the real font,
-    // reflowing if its metrics differ from the fallback's). "optional" gives the browser leave
-    // to skip the swap on a slow connection or a later paint, trading the reflow for a chance
-    // the fallback is what the visitor sees on first load. Left absent, walle passes nothing
-    // through and Astro's own default applies unchanged.
+    // CSS font-display. Absent: Astro's default ("swap") applies.
     display: z.enum(["auto", "block", "fallback", "optional", "swap"]).optional(),
   })
   .strict();
@@ -542,6 +584,7 @@ export type ThemeConfig = z.infer<typeof themeSchema>;
 export type NavigationLink = z.infer<typeof navigationLinkSchema>;
 export type NavbarLogo = z.infer<typeof logoSchema>;
 export type LabelsConfig = z.infer<typeof labelsSchema>;
+export type I18nConfig = z.infer<typeof i18nSchema>;
 
 /** Parses `data` against `schema`, throwing a `z.prettifyError` message prefixed with `fileName`. */
 export function parseConfig<T>(schema: z.ZodType<T>, data: unknown, fileName: string): T {

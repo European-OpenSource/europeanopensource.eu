@@ -12,3 +12,12 @@ export function ogImageUrl(collection?: string, id?: string): string {
     : ["default"];
   return withBase(`/og/${segments.join("/")}.png`, config.app.astro.basePath);
 }
+
+/** Whether `path` is one the `/og` route renders, as returned by {@link ogImageUrl}. */
+export function isGeneratedOgImage(path: string): boolean {
+  const og = config.app.seo?.ogImage;
+  if (!og?.enabled || !path.endsWith(".png")) return false;
+  const site = ogImageUrl();
+  const root = site.slice(0, -"default.png".length);
+  return path === site || (og.collections ?? []).some((c) => path.startsWith(`${root}${c}/`));
+}

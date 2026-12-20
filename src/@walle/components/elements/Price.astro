@@ -1,24 +1,12 @@
 ---
 import type { BaseProps, Size } from "../shared/types";
 import { splitProps } from "../shared/attrs";
-import { label as t, locale as siteLocale } from "@walle/utils";
+import type { PriceData } from "./price";
+import { labeler, locale as siteLocale } from "@walle/utils";
+// Re-exported so `import type { PriceData } from ".../Price.astro"` keeps working in consumers.
+export type { PriceData } from "./price";
 
-export interface PriceData {
-  /**
-   * Current price amount
-   */
-  amount: number;
-
-  /**
-   * ISO 4217 currency code (e.g. "EUR", "USD")
-   */
-  currency: string;
-
-  /**
-   * Original price before discount: rendered struck-through
-   */
-  compareAt?: number;
-}
+const t = labeler(Astro.currentLocale);
 
 export interface Props extends BaseProps {
   /**
@@ -56,7 +44,7 @@ const OWN_KEYS = ["price", "locale", "size", "discountedLabel", "originalLabel",
 const { own, rest } = splitProps(Astro.props, OWN_KEYS);
 const {
   price,
-  locale = siteLocale(),
+  locale = siteLocale(Astro.currentLocale),
   size = "medium",
   discountedLabel: discountedLabelProp,
   originalLabel: originalLabelProp,
@@ -66,8 +54,7 @@ const {
 const discountedLabel = t("price.discounted", discountedLabelProp);
 const originalLabel = t("price.original", originalLabelProp);
 
-// Intl wants BCP 47 (hyphens); tolerate a POSIX-style "it_IT" so a config typo
-// can't throw a RangeError at build.
+// Intl throws a RangeError on a POSIX-style "it_IT"; it requires BCP 47 hyphens.
 const bcp47 = locale.replace(/_/g, "-");
 const format = (amount: number) =>
   new Intl.NumberFormat(bcp47, { style: "currency", currency: price.currency }).format(amount);
@@ -77,14 +64,12 @@ const classes = ["price", className ?? ""].filter(Boolean).join(" ");
 ---
 
 <span class={classes} data-component="Price" data-size={size} {...rest}>
-  {
-    hasDiscount && (
-      <s class="price-compare">
-        <span class="sr-only">{originalLabel}: </span>
-        {format(price.compareAt!)}
-      </s>
-    )
-  }
+  {hasDiscount && (
+    <s class="price-compare">
+      <span class="sr-only">{originalLabel}: </span>
+      {format(price.compareAt!)}
+    </s>
+  )}
   <span class="price-current">
     {hasDiscount && <span class="sr-only">{discountedLabel}: </span>}
     {format(price.amount)}

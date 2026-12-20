@@ -7,9 +7,10 @@
  * Mounted only when `commerce.mode === "shop"`, so a site with commerce off ships none of
  * this markup or JS.
  */
-import { label as t, locale as siteLocale } from "@walle/utils";
+import { labeler, locale as siteLocale } from "@walle/utils";
+const t = labeler(Astro.currentLocale);
 
-const locale = siteLocale();
+const locale = siteLocale(Astro.currentLocale);
 const l = {
   ariaLabel: t("cart.ariaLabel"),
   title: t("cart.title"),
@@ -46,13 +47,18 @@ const l = {
       </svg>
     </button>
   </div>
-  <p class="cart-drawer__empty" data-cart-empty>{l.empty}</p>
+  <p class="cart-drawer__empty" data-cart-empty>
+    {l.empty}
+  </p>
   <ul class="cart-drawer__lines" data-cart-lines></ul>
   <div class="cart-drawer__foot" data-cart-foot hidden>
     <div class="cart-drawer__subtotal">
-      <span>{l.subtotal}</span><span data-cart-subtotal></span>
+      <span>{l.subtotal}</span>
+      <span data-cart-subtotal></span>
     </div>
-    <button class="cart-checkout" data-cart-checkout>{l.checkout}</button>
+    <button class="cart-checkout" data-cart-checkout>
+      {l.checkout}
+    </button>
   </div>
 </dialog>
 
@@ -162,7 +168,6 @@ const l = {
       margin-top: var(--space-xs);
     }
 
-    /* Quantity stepper, same grouped, bordered style as the variant picker. */
     :global(.cart-line__qty) {
       display: inline-flex;
       align-items: center;

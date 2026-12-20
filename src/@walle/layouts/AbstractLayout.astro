@@ -3,8 +3,9 @@ import Analytics from "@walle/components/features/Analytics.astro";
 import Head from "@walle/components/features/Head.astro";
 import StructuredData from "@walle/components/features/StructuredData.astro";
 import config from "@walle/config";
-import { organizationJsonLd, websiteJsonLd } from "@walle/utils/structured-data";
-import { label } from "@walle/utils";
+import { mergeJsonLd, organizationJsonLd, websiteJsonLd } from "@walle/utils/structured-data";
+import { labeler, locale } from "@walle/utils";
+const label = labeler(Astro.currentLocale);
 import "@walle/styles/global.css";
 // Generated theme tokens (overrides walle defaults, overridden by consumer global.css).
 import "virtual:walle-theme.css";
@@ -17,19 +18,34 @@ const {
   headerDescription = config.app.website.description || "",
   headerImage = config.app.website.image || null,
   headerOgImage = null,
+  headerOgImageWidth,
+  headerOgImageHeight,
+  headerOgImageAlt,
   headerEntryOgImage = null,
   headerRobots = config.app.website.robots || "index, follow",
-  headerLanguage = config.app.website.language || "",
+  headerLanguage = (Astro.currentLocale && locale(Astro.currentLocale)) ||
+    config.app.website.language ||
+    "",
+  headerTranslations = [],
   headerPublishedTime = null,
   skipLinkLabel,
 } = Astro.props;
+
+// Footer icon links are the site's social profiles, listed as the Organization's `sameAs`.
+const footerItems = Array.isArray(config.footer?.items) ? config.footer.items : [];
+const sameAs = footerItems
+  .filter((item) => item.icon && /^https?:\/\//.test(item.url))
+  .map((item) => item.url);
 
 const siteInfo = {
   title: config.app.website.title,
   description: config.app.website.description,
   url: Astro.site ? new URL(config.app.astro.basePath || "/", Astro.site).href : "",
-  image: headerImage ? new URL(headerImage, Astro.site).href : undefined,
+  // The site's image, not the page's: a post image must not become the Organization logo.
+  image: config.app.website.image ? new URL(config.app.website.image, Astro.site).href : undefined,
+  sameAs,
 };
+const structuredData = config.app.website.structuredData;
 ---
 
 <!doctype html>
@@ -40,34 +56,39 @@ const siteInfo = {
       description={headerDescription}
       image={headerImage}
       ogImage={headerOgImage}
+      ogImageWidth={headerOgImageWidth}
+      ogImageHeight={headerOgImageHeight}
+      ogImageAlt={headerOgImageAlt}
       entryOgImage={headerEntryOgImage}
       robots={headerRobots}
       publishedTime={headerPublishedTime}
+      translations={headerTranslations}
     />
-    <StructuredData data={[websiteJsonLd(siteInfo), organizationJsonLd(siteInfo)]} />
+    <StructuredData
+      data={[
+        mergeJsonLd(websiteJsonLd(siteInfo), structuredData?.website),
+        mergeJsonLd(organizationJsonLd(siteInfo), structuredData?.organization),
+      ]}
+    />
     <slot name="head" />
   </head>
   <body data-label-scrollable={label("scrollableRegion")}>
-    <a href="#main-content" class="skip-link">{label("skipLink", skipLinkLabel)}</a>
+    <a href="#main-content" class="skip-link">
+      {label("skipLink", skipLinkLabel)}
+    </a>
     <slot />
     <Analytics
       enable={config.env.IS_PRODUCTION || false}
       scriptContent={config.app.astro.analyticsScriptContent || ""}
     />
     <script>
-      // A11y: a scrollable region (overflowing code block, wide table, …) must be reachable by
-      // keyboard so it can be scrolled (WCAG 2.1.1 / axe `scrollable-region-focusable`). We make
-      // one focusable ONLY when it actually overflows and has no focusable content of its own, so
-      // non-scrolling blocks never become spurious tab stops. Covers consumer markdown too.
+      // A scrollable region must be keyboard-reachable (WCAG 2.1.1 / axe
+      // `scrollable-region-focusable`); only overflowing ones without focusable content get a tab stop.
       function makeScrollRegionsFocusable() {
         const focusable = "a[href],button,input,select,textarea,[tabindex]";
         const candidates = document.querySelectorAll<HTMLElement>("pre,table,[data-scrollable]");
-        // Most pages have none: bail out before touching geometry at all, so they never pay a
-        // layout for a check that cannot match anything.
         if (candidates.length === 0) return;
-        // Read every element's geometry first, write the attributes after. Interleaving the
-        // two makes the browser re-layout once per element (layout thrashing) as soon as a
-        // page really does carry a handful of tables or code blocks.
+        // Reads first, writes after: interleaving them forces a re-layout per element.
         const needsFocus: HTMLElement[] = [];
         candidates.forEach((el) => {
           if (el.hasAttribute("tabindex")) return;
@@ -81,8 +102,6 @@ const siteInfo = {
           if (name && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", name);
         });
       }
-      // One frame later: the geometry these reads need is only final once the page has been
-      // laid out anyway, and no tab stop has to exist before the first pixels do.
       const scheduleScrollRegions = () => requestAnimationFrame(makeScrollRegionsFocusable);
       document.addEventListener("DOMContentLoaded", scheduleScrollRegions);
       document.addEventListener("astro:page-load", scheduleScrollRegions);

@@ -1,0 +1,291 @@
+---
+import type { BaseProps } from "../shared/types";
+import { splitProps } from "../shared/attrs";
+import { labeler } from "@walle/utils";
+const t = labeler(Astro.currentLocale);
+
+/**
+ * Full screen carousel with zoom for a group of images placed anywhere in the page. Render it once
+ * per group; any link or button with `data-viewer="<group>"` opens it. The image shown is
+ * `data-viewer-src`, else the link's `href`, else the nested `<img>`. Optional per image:
+ * `data-viewer-srcset` (`w` descriptors), `data-viewer-title`, `data-viewer-caption`,
+ * `data-viewer-order`. Only rendered (visible) triggers belong to the group.
+ */
+export interface Props extends BaseProps<"dialog"> {
+  /** Group name matched against the triggers' `data-viewer` (required) */
+  group: string;
+  /** Accessible name of the dialog @default "Image viewer" */
+  label?: string;
+  /** @default "Previous" */
+  previousLabel?: string;
+  /** @default "Next" */
+  nextLabel?: string;
+  /** @default "Close" */
+  closeLabel?: string;
+  /** @default "Zoom in" */
+  zoomInLabel?: string;
+  /** @default "Zoom out" */
+  zoomOutLabel?: string;
+  /** Position template; `{i}` and `{n}` are replaced @default "{i} of {n}" */
+  positionLabel?: string;
+  /** Additional CSS classes appended to the root element */
+  class?: string;
+}
+
+const OWN_KEYS = [
+  "group",
+  "label",
+  "previousLabel",
+  "nextLabel",
+  "closeLabel",
+  "zoomInLabel",
+  "zoomOutLabel",
+  "positionLabel",
+  "class",
+] as const;
+
+const { own, rest } = splitProps(Astro.props, OWN_KEYS);
+const { group, class: className = "" } = own;
+
+const label = t("viewer.label", own.label);
+const previousLabel = t("viewer.previous", own.previousLabel);
+const nextLabel = t("viewer.next", own.nextLabel);
+const closeLabel = t("viewer.close", own.closeLabel);
+const zoomInLabel = t("viewer.zoomIn", own.zoomInLabel);
+const zoomOutLabel = t("viewer.zoomOut", own.zoomOutLabel);
+const positionLabel = t("viewer.position", own.positionLabel);
+---
+
+<dialog
+  class={["image-viewer", className].filter(Boolean).join(" ")}
+  aria-label={label}
+  data-component="ImageViewer"
+  data-group={group}
+  data-position-label={positionLabel}
+  {...rest}
+>
+  <div class="image-viewer__bar image-viewer__bar--top">
+    <button type="button" class="image-viewer__button" data-viewer-close aria-label={closeLabel}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+  <figure class="image-viewer__figure">
+    <div class="image-viewer__body">
+      <div class="image-viewer__stage">
+        <img class="image-viewer__img" alt="" draggable="false" />
+      </div>
+      <button
+        type="button"
+        class="image-viewer__button image-viewer__button--previous"
+        data-viewer-step="-1"
+        aria-label={previousLabel}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="image-viewer__button image-viewer__button--next"
+        data-viewer-step="1"
+        aria-label={nextLabel}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </button>
+    </div>
+    <figcaption class="image-viewer__caption" aria-live="polite">
+      <span class="image-viewer__title"></span>
+      <span class="image-viewer__text"></span>
+      <span class="image-viewer__position"></span>
+    </figcaption>
+  </figure>
+  <div class="image-viewer__bar">
+    <button
+      type="button"
+      class="image-viewer__button"
+      data-viewer-zoom="-1"
+      aria-label={zoomOutLabel}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12h14"></path>
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="image-viewer__button"
+      data-viewer-zoom="1"
+      aria-label={zoomInLabel}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+    </button>
+  </div>
+</dialog>
+
+<style>
+  @layer walle.components {
+    .image-viewer {
+      /* Public properties */
+      --image-viewer-bg: var(--surface);
+      --image-viewer-fg: var(--text);
+      --image-viewer-muted: var(--text-muted);
+      --image-viewer-padding: var(--space-sm);
+
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100%;
+      max-height: 100dvh;
+      margin: 0;
+      padding: var(--image-viewer-padding);
+      border: none;
+      background: var(--image-viewer-bg);
+      color: var(--image-viewer-fg);
+    }
+
+    .image-viewer[open] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .image-viewer__figure {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 0;
+      margin: 0;
+    }
+
+    .image-viewer__body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Gestures are handled by the viewer, so the browser must not scroll or zoom the page. */
+    .image-viewer__stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .image-viewer[data-zoomed] .image-viewer__stage {
+      cursor: grab;
+    }
+
+    /*
+     * The geometry the zoom relies on. `!important` in a layer also wins over later layers, so a
+     * site's generic `img` rules cannot stretch or crop the picture. No transition: nothing moves
+     * on its own, whatever the motion preference.
+     */
+    .image-viewer__img {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      box-sizing: border-box !important;
+      width: var(--_image-viewer-w, 100%) !important;
+      height: var(--_image-viewer-h, 100%) !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: auto !important;
+      padding: 0 !important;
+      border: 0 !important;
+      object-fit: contain !important;
+    }
+
+    .image-viewer__img:not([src]) {
+      visibility: hidden;
+    }
+
+    .image-viewer__caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+    }
+
+    .image-viewer__text,
+    .image-viewer__position {
+      color: var(--image-viewer-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .image-viewer__bar {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .image-viewer__bar--top {
+      justify-content: flex-end;
+    }
+
+    /* `!important` for what a site's `button` reset would break: the target and its ground. */
+    .image-viewer__button {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      width: 44px !important;
+      height: 44px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--image-viewer-bg) !important;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .image-viewer__button svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .image-viewer__button:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .image-viewer__button[hidden] {
+      display: none !important;
+    }
+
+    .image-viewer__button--previous,
+    .image-viewer__button--next {
+      position: absolute !important;
+      top: calc(50% - 22px);
+    }
+
+    .image-viewer__button--previous {
+      left: 0;
+    }
+
+    .image-viewer__button--next {
+      right: 0;
+    }
+  }
+</style>
+
+<script>
+  import "./image-viewer.client";
+</script>

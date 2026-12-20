@@ -2,9 +2,10 @@
 // Minimal navbar variant: brand + flat horizontal links, no dropdowns or mobile menu.
 // Selected via `components.navbar = "minimal"` in app.json, resolved by virtual:walle-components.
 import type { NavbarConfig, NavigationLink } from "@walle/config";
-import { label as t, resolveInternalUrl } from "@walle/utils";
+import { labeler, resolveInternalUrl } from "@walle/utils";
 import type { BaseProps } from "../../shared/types";
 import { splitProps } from "../../shared/attrs";
+const t = labeler(Astro.currentLocale);
 
 export interface Props extends BaseProps<"header"> {
   config: NavbarConfig;
@@ -28,15 +29,13 @@ const title = config.logo?.title || t("breadcrumbs.home");
     </a>
     <nav class="navbar-minimal__nav" aria-label={t("nav.main")}>
       <ul>
-        {
-          items.map((item: NavigationLink) => (
-            <li>
-              <a href={resolveInternalUrl(item.url)} target={item.target || "_self"}>
-                {item.name}
-              </a>
-            </li>
-          ))
-        }
+        {items.map((item: NavigationLink) => (
+          <li>
+            <a href={resolveInternalUrl(item.url)} target={item.target || "_self"}>
+              {item.name}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
   </div>
@@ -45,9 +44,8 @@ const title = config.logo?.title || t("breadcrumbs.home");
 <style>
   @layer walle.components {
     .navbar-minimal {
-      /* Public properties. `--navbar-fg` defaults to `inherit` (as the original unthemed
-                 color did) rather than a fixed token, so pages that set their own text color on
-                 an ancestor keep working unchanged. */
+      /* Public properties. `--navbar-fg` defaults to `inherit` so a text color set on an
+         ancestor still applies. */
       --navbar-bg: transparent;
       --navbar-fg: inherit;
       --navbar-border: var(--gray);

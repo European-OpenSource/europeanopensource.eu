@@ -32,6 +32,7 @@ export const config: DefaultConfig = {
 
 export default config;
 
-// Build-time Astro config resolver (used by astro.config.mjs). Lives in a sibling
-// module so importing the runtime `config` above doesn't drag in astro/config.
+// Build-time Astro config resolver for astro.config.mjs. Inside the site's Vite graph the
+// walle-runtime-config plugin (define-config.ts) loads this file without this line, so the
+// runtime `config` above never imports astro/config.
 export { defineWalleConfig } from "../define-config";

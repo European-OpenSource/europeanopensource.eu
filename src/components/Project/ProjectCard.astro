@@ -46,22 +46,20 @@ const timeAgo = data.metadata?.created_at ? calculateTimeAgo(data.metadata.creat
 
   <div class="project-card__body">
     <p class="project-card__description">{data.description}</p>
-    {
-      data.tags && data.tags.length > 0 && (
-        <div class="project-card__tags" aria-label="Project tags">
-          {data.tags.slice(0, 3).map((tag) => (
-            <Badge
-              text={tag}
-              icon="fa:hashtag"
-              iconPosition="start"
-              variant="secondary"
-              size="small"
-              class="project-card__tag"
-            />
-          ))}
-        </div>
-      )
-    }
+    {data.tags && data.tags.length > 0 && (
+      <div class="project-card__tags" aria-label="Project tags">
+        {data.tags.slice(0, 3).map((tag) => (
+          <Badge
+            text={tag}
+            icon="fa:hashtag"
+            iconPosition="start"
+            variant="secondary"
+            size="small"
+            class="project-card__tag"
+          />
+        ))}
+      </div>
+    )}
   </div>
 
   <footer class="project-card__footer">
@@ -75,20 +73,18 @@ const timeAgo = data.metadata?.created_at ? calculateTimeAgo(data.metadata.creat
         size="small"
         fullWidth={true}
       />
-      {
-        data.source.url_documentation && (
-          <Button
-            href={data.source.url_documentation}
-            target="_blank"
-            text="Docs"
-            icon="fa:book"
-            outline={true}
-            variant="secondary"
-            size="small"
-            fullWidth={true}
-          />
-        )
-      }
+      {data.source.url_documentation && (
+        <Button
+          href={data.source.url_documentation}
+          target="_blank"
+          text="Docs"
+          icon="fa:book"
+          outline={true}
+          variant="secondary"
+          size="small"
+          fullWidth={true}
+        />
+      )}
     </div>
   </footer>
 </article>

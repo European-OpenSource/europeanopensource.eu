@@ -7,7 +7,6 @@ const DEFAULTS = {
   skipLink: "Skip to content",
   scrollableRegion: "Scrollable content",
   logo: "Logo",
-  "card.read": "Read {title}",
   "breadcrumbs.nav": "Breadcrumb",
   "breadcrumbs.back": "Back",
   "breadcrumbs.home": "Home",
@@ -16,6 +15,13 @@ const DEFAULTS = {
   "carousel.zoom": "View image full screen",
   "carousel.close": "Close",
   "carousel.slide": "{i} of {n}",
+  "viewer.label": "Image viewer",
+  "viewer.previous": "Previous",
+  "viewer.next": "Next",
+  "viewer.close": "Close",
+  "viewer.zoomIn": "Zoom in",
+  "viewer.zoomOut": "Zoom out",
+  "viewer.position": "{i} of {n}",
   "filters.searchPlaceholder": "Search…",
   "filters.searchLabel": "Search items",
   "filters.clear": "Clear filters",
@@ -50,8 +56,8 @@ const DEFAULTS = {
   "toc.toggle": "Toggle table of contents",
   "toc.navigateTo": "Navigate to: {title}",
   "toc.navigated": "Navigated to section",
-  // `{duration}` is filled by the caller with a fully localized `Intl.NumberFormat` unit
-  // string (e.g. "5 minutes" / "5 minuti"), so the pluralization is never English-only.
+  // `{duration}` is filled by the caller with a localized `Intl.NumberFormat` unit string
+  // (e.g. "5 minutes" / "5 minuti").
   readingTime: "{duration} read",
   "nav.main": "Main navigation",
   "nav.toggle": "Toggle navigation menu",
@@ -65,7 +71,13 @@ const DEFAULTS = {
   "blog.info": "Article information",
   "blog.tags": "Article tags",
   "blog.empty": "No posts found.",
+  "blog.title": "Blog",
+  "blog.category": "Category",
+  "blog.searchPlaceholder": "Search posts…",
+  "blog.status": "{n} posts shown",
   "products.title": "Products",
+  "products.outOfStock": "Out of stock",
+  "products.preorder": "Preorder",
   "products.type": "Type",
   "products.searchPlaceholder": "Search products…",
   "products.status": "{n} products shown",
@@ -73,6 +85,7 @@ const DEFAULTS = {
   "products.related": "You might also like",
   "products.galleryHeading": "Product gallery and details",
   "products.gallery": "{title} gallery",
+  "language.nav": "Language",
   "map.region": "Map",
   "map.directions": "Get directions",
 } as const;
@@ -90,17 +103,28 @@ function getByPath(obj: unknown, path: string): unknown {
 }
 
 /**
- * Resolves a user-facing string with the precedence prop override > site `labels` config >
- * English default. `override` is whatever a component's own prop received (usually
- * `undefined`, meaning "no per-instance override").
+ * Resolves a user-facing string with the precedence prop override > the language's `labels`
+ * (`i18n.locales.<code>.labels`) > site `labels` config > English default. `override` is whatever
+ * a component's own prop received (usually `undefined`, meaning "no per-instance override");
+ * `localeCode` is `Astro.currentLocale`, absent on a monolingual site.
  */
-export function label(path: LabelPath, override?: string): string {
+export function label(path: LabelPath, override?: string, localeCode?: string): string {
   if (override !== undefined) return override;
-  const site = getByPath(config.app.labels, path);
+  const perLocale = localeCode ? config.app.i18n?.locales[localeCode]?.labels : undefined;
+  const site = getByPath(perLocale, path) ?? getByPath(config.app.labels, path);
   return typeof site === "string" ? site : DEFAULTS[path];
 }
 
-/** The site's locale for every date/number/currency formatter: the one fallback lives here. */
-export function locale(): string {
-  return config.app.website.language || "en-US";
+/** `label` bound to a language: `const t = labeler(Astro.currentLocale)`. */
+export function labeler(localeCode?: string) {
+  return (path: LabelPath, override?: string) => label(path, override, localeCode);
+}
+
+/**
+ * The BCP 47 tag for every date/number/currency formatter: the language's `lang` when a code is
+ * given and declared, otherwise the site's `website.language`.
+ */
+export function locale(localeCode?: string): string {
+  const lang = localeCode ? config.app.i18n?.locales[localeCode]?.lang : undefined;
+  return lang || config.app.website.language || "en-US";
 }

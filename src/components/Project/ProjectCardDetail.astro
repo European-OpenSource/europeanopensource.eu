@@ -47,20 +47,18 @@ const timeAgo = data.metadata?.created_at ? calculateTimeAgo(data.metadata.creat
         size="small"
       />
     </div>
-    {
-      timeAgo && (
-        <div class="meta-item">
-          <span class="meta-label">Added</span>
-          <Badge
-            text={timeAgo}
-            icon="fa:calendar"
-            iconPosition="start"
-            variant="alternative"
-            size="small"
-          />
-        </div>
-      )
-    }
+    {timeAgo && (
+      <div class="meta-item">
+        <span class="meta-label">Added</span>
+        <Badge
+          text={timeAgo}
+          icon="fa:calendar"
+          iconPosition="start"
+          variant="alternative"
+          size="small"
+        />
+      </div>
+    )}
   </div>
 
   <div class="project-detail-card__body">
@@ -68,24 +66,22 @@ const timeAgo = data.metadata?.created_at ? calculateTimeAgo(data.metadata.creat
       {data.description}
     </p>
 
-    {
-      data.tags && data.tags.length > 0 && (
-        <div class="project-detail-card__tags" aria-label="Project tags">
-          <span class="tags-label">Tags</span>
-          <div class="tags-container">
-            {data.tags.map((tag) => (
-              <Badge
-                text={tag}
-                icon="fa:hashtag"
-                variant="secondary"
-                size="small"
-                iconPosition="start"
-              />
-            ))}
-          </div>
+    {data.tags && data.tags.length > 0 && (
+      <div class="project-detail-card__tags" aria-label="Project tags">
+        <span class="tags-label">Tags</span>
+        <div class="tags-container">
+          {data.tags.map((tag) => (
+            <Badge
+              text={tag}
+              icon="fa:hashtag"
+              variant="secondary"
+              size="small"
+              iconPosition="start"
+            />
+          ))}
         </div>
-      )
-    }
+      </div>
+    )}
   </div>
 
   <footer class="project-detail-card__footer">
@@ -97,19 +93,17 @@ const timeAgo = data.metadata?.created_at ? calculateTimeAgo(data.metadata.creat
       outline={true}
       size="medium"
     />
-    {
-      data.source.url_documentation && (
-        <Button
-          href={data.source.url_documentation}
-          target="_blank"
-          text="Documentation"
-          icon="fa:book"
-          variant="secondary"
-          outline={true}
-          size="medium"
-        />
-      )
-    }
+    {data.source.url_documentation && (
+      <Button
+        href={data.source.url_documentation}
+        target="_blank"
+        text="Documentation"
+        icon="fa:book"
+        variant="secondary"
+        outline={true}
+        size="medium"
+      />
+    )}
   </footer>
 </article>
 

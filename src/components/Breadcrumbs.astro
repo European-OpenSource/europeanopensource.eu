@@ -29,29 +29,27 @@ const breadcrumbsClasses = ["breadcrumbs", extraClass].filter(Boolean).join(" ")
 
 <nav aria-label="Breadcrumb" class={breadcrumbsClasses}>
   <ol>
-    {
-      items.map((item, index) => (
-        <li class={index === items.length - 1 ? "current" : ""}>
-          {index > 0 && (
-            <span class="separator" aria-hidden="true">
-              /
-            </span>
-          )}
+    {items.map((item, index) => (
+      <li class={index === items.length - 1 ? "current" : ""}>
+        {index > 0 && (
+          <span class="separator" aria-hidden="true">
+            /
+          </span>
+        )}
 
-          {item.url && index !== items.length - 1 ? (
-            <a href={item.url}>
-              {item.iconName && <Icon name={item.iconName} class="item-icon" aria-hidden="true" />}
-              <span>{item.label}</span>
-            </a>
-          ) : (
-            <span class="current-item">
-              {item.iconName && <Icon name={item.iconName} class="item-icon" aria-hidden="true" />}
-              <span>{item.label}</span>
-            </span>
-          )}
-        </li>
-      ))
-    }
+        {item.url && index !== items.length - 1 ? (
+          <a href={item.url}>
+            {item.iconName && <Icon name={item.iconName} class="item-icon" aria-hidden="true" />}
+            <span>{item.label}</span>
+          </a>
+        ) : (
+          <span class="current-item">
+            {item.iconName && <Icon name={item.iconName} class="item-icon" aria-hidden="true" />}
+            <span>{item.label}</span>
+          </span>
+        )}
+      </li>
+    ))}
   </ol>
 </nav>
 

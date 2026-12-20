@@ -105,7 +105,7 @@ day month year order ("31 Jul 2025"). Set the language that matches the format y
 before.
 
 Add `labels` for every walle interface string you want in your own language: skip link,
-breadcrumbs, carousel, filters, cart, price, offline page, 404, table of contents, navigation,
+breadcrumbs, carousel, image viewer, filters, cart, price, offline page, 404, table of contents, navigation,
 footer, blog, products and reading time. Anything missing stays in English.
 
 Commerce pages and collections are now provided by walle:
